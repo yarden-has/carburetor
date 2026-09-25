@@ -1,0 +1,40 @@
+# Gradle and Kotlin files
+.gradle/
+.kotlin/
+build/
+/build
+*/build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# Built application files
+*.apk
+*.aar
+*.aab
+
+# Native build
+.externalNativeBuild/
+.cxx/
+
+# Log & capture files
+*.log
+/captures/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Agent skills cache or scratch directory
+.system_generated/
+scratch/
