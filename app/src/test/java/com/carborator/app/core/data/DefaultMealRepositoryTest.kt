@@ -3,6 +3,7 @@ package com.carburetor.app.core.data
 import com.carburetor.app.core.common.DispatcherProvider
 import com.carburetor.app.core.database.dao.MealDao
 import com.carburetor.app.core.database.entity.MealEntity
+import com.carburetor.app.core.database.mapper.normalizeForStorage
 import com.carburetor.app.core.database.model.LocationAggregate
 import com.carburetor.app.core.model.LoggedMeal
 import kotlinx.coroutines.CoroutineDispatcher
@@ -108,6 +109,37 @@ class DefaultMealRepositoryTest {
     val results = repository.searchMeals("crepe").first()
     assertEquals(1, results.size)
     assertEquals("1", results.first().id)
+  }
+
+  @Test
+  fun searchMeals_searchesEntireDatasetWithoutRowLimit() = runTest(testDispatcher) {
+    val oldestTime = Instant.ofEpochMilli(100L)
+    repository.logMeal(LoggedMeal(id = "oldest", locationName = "Ancient Bistro", name = "Old Relic Meal", carbsGrams = 20, timestamp = oldestTime))
+    for (i in 1..505) {
+      repository.logMeal(LoggedMeal(id = "filler-$i", locationName = "Everyday Place", name = "Daily Dish", carbsGrams = 30, timestamp = Instant.ofEpochMilli(1000L + i)))
+    }
+
+    val results = repository.searchMeals("Relic").first()
+    assertEquals(1, results.size)
+    assertEquals("oldest", results.first().id)
+  }
+
+  @Test
+  fun getLocationSuggestions_deduplicatesLocationsDifferingOnlyByCaseOrDiacritics() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Bowl", carbsGrams = 40))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "chipotle", name = "Tacos", carbsGrams = 30))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Café Paris", name = "Coffee", carbsGrams = 5))
+    repository.logMeal(LoggedMeal(id = "4", locationName = "Cafe Paris", name = "Croissant", carbsGrams = 25))
+
+    val suggestions = repository.getLocationSuggestions("").first()
+    assertEquals("Suggestions was: ${suggestions.map { it.name to it.visitCount }}", 2, suggestions.size)
+    val chipotle = suggestions.find { it.name.lowercase().contains("chipotle") }
+    assertNotNull(chipotle)
+    assertEquals(2, chipotle?.visitCount)
+
+    val cafe = suggestions.find { it.name.normalizeForStorage().contains("cafe") }
+    assertNotNull(cafe)
+    assertEquals(2, cafe?.visitCount)
   }
 
   @Test
@@ -244,9 +276,9 @@ class FakeMealDao : MealDao {
       map.values
         .filter {
           q.isBlank() ||
-            it.name.lowercase().contains(q) ||
-            it.locationName.lowercase().contains(q) ||
-            it.notes.lowercase().contains(q)
+            it.normalizedName.contains(q) ||
+            it.normalizedLocationName.contains(q) ||
+            it.normalizedNotes.contains(q)
         }
         .sortedByDescending { it.timestampEpochMillis }
     }
@@ -255,10 +287,10 @@ class FakeMealDao : MealDao {
   override fun getAllLocationAggregates(): Flow<List<LocationAggregate>> {
     return meals.map { map ->
       map.values
-        .groupBy { it.locationName }
-        .map { (locName, entityList) ->
+        .groupBy { it.normalizedLocationName }
+        .map { (_, entityList) ->
           LocationAggregate(
-            locationName = locName,
+            locationName = entityList.maxByOrNull { it.timestampEpochMillis }?.locationName ?: "",
             visitCount = entityList.size,
             lastVisitedEpochMillis = entityList.maxOf { it.timestampEpochMillis },
           )
@@ -267,10 +299,10 @@ class FakeMealDao : MealDao {
     }
   }
 
-  override fun getPastMealsForLocation(locationName: String): Flow<List<String>> {
+  override fun getPastMealsForLocation(normalizedLocationName: String): Flow<List<String>> {
     return meals.map { map ->
       map.values
-        .filter { it.locationName == locationName }
+        .filter { it.normalizedLocationName == normalizedLocationName }
         .sortedByDescending { it.timestampEpochMillis }
         .map { it.name }
         .distinct()

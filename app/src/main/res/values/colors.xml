@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Primary Colors (High-Octane Amber & Combustion) -->
+    <color name="brand_charcoal">#18181B</color>
+    <color name="brand_charcoal_dark">#121214</color>
+    <color name="brand_charcoal_surface">#27272A</color>
+    <color name="brand_amber">#F59E0B</color>
+    <color name="brand_amber_light">#FDE68A</color>
+    <color name="brand_orange">#EA580C</color>
+    <color name="brand_orange_light">#FB923C</color>
+
+    <!-- Engine Silhouette Plane Tokens -->
+    <color name="engine_white">#FFFFFF</color>
+    <color name="engine_slate_light">#E2E8F0</color>
+    <color name="engine_slate">#94A3B8</color>
+    <color name="engine_slate_dark">#64748B</color>
+</resources>

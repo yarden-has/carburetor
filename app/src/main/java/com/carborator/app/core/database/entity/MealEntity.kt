@@ -9,8 +9,8 @@ import androidx.room.PrimaryKey
   tableName = "meals",
   indices = [
     Index(value = ["timestamp_epoch_millis"]),
-    Index(value = ["location_name"]),
-    Index(value = ["name"]),
+    Index(value = ["normalized_location_name"]),
+    Index(value = ["normalized_name"]),
   ]
 )
 data class MealEntity(
@@ -32,4 +32,13 @@ data class MealEntity(
 
   @ColumnInfo(name = "timestamp_epoch_millis")
   val timestampEpochMillis: Long,
+
+  @ColumnInfo(name = "normalized_location_name")
+  val normalizedLocationName: String = "",
+
+  @ColumnInfo(name = "normalized_name")
+  val normalizedName: String = "",
+
+  @ColumnInfo(name = "normalized_notes")
+  val normalizedNotes: String = "",
 )

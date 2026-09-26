@@ -51,6 +51,9 @@ class MealMappersTest {
     assertEquals(40, entity.carbsGrams)
     assertEquals("With berries", entity.notes)
     assertEquals(1727376000000L, entity.timestampEpochMillis)
+    assertEquals("home", entity.normalizedLocationName)
+    assertEquals("oatmeal", entity.normalizedName)
+    assertEquals("with berries", entity.normalizedNotes)
   }
 
   @Test

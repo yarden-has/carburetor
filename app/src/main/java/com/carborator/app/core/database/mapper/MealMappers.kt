@@ -4,6 +4,7 @@ import com.carburetor.app.core.database.entity.MealEntity
 import com.carburetor.app.core.database.model.LocationAggregate
 import com.carburetor.app.core.model.LoggedMeal
 import com.carburetor.app.core.model.MealLocation
+import java.text.Normalizer
 import java.time.Instant
 
 fun MealEntity.asExternalModel(): LoggedMeal {
@@ -25,6 +26,9 @@ fun LoggedMeal.asEntity(): MealEntity {
     carbsGrams = carbsGrams,
     notes = notes,
     timestampEpochMillis = timestamp.toEpochMilli(),
+    normalizedLocationName = locationName.normalizeForStorage(),
+    normalizedName = name.normalizeForStorage(),
+    normalizedNotes = notes.normalizeForStorage(),
   )
 }
 
@@ -35,4 +39,11 @@ fun LocationAggregate.asExternalModel(): MealLocation {
     visitCount = visitCount,
     lastVisited = Instant.ofEpochMilli(lastVisitedEpochMillis),
   )
+}
+
+fun String.normalizeForStorage(): String {
+  return Normalizer.normalize(this, Normalizer.Form.NFD)
+    .replace("\\p{M}".toRegex(), "")
+    .lowercase()
+    .trim()
 }

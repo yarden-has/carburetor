@@ -8,7 +8,7 @@ import com.carburetor.app.core.database.entity.MealEntity
 @Database(
   entities = [MealEntity::class],
   version = 1,
-  exportSchema = false,
+  exportSchema = true,
 )
 abstract class CarburetorDatabase : RoomDatabase() {
   abstract fun mealDao(): MealDao

@@ -29,27 +29,28 @@ interface MealDao {
 
   @Query("""
     SELECT * FROM meals 
-    WHERE name LIKE '%' || :query || '%' 
-       OR location_name LIKE '%' || :query || '%' 
-       OR notes LIKE '%' || :query || '%'
+    WHERE (:query = '' 
+       OR normalized_name LIKE '%' || :query || '%' 
+       OR normalized_location_name LIKE '%' || :query || '%' 
+       OR normalized_notes LIKE '%' || :query || '%')
     ORDER BY timestamp_epoch_millis DESC
   """)
   fun searchMeals(query: String): Flow<List<MealEntity>>
 
   @Query("""
-    SELECT location_name, COUNT(*) AS visit_count, MAX(timestamp_epoch_millis) AS last_visited_epoch_millis
+    SELECT MAX(location_name) AS location_name, COUNT(*) AS visit_count, MAX(timestamp_epoch_millis) AS last_visited_epoch_millis
     FROM meals
-    GROUP BY location_name
+    GROUP BY normalized_location_name
     ORDER BY visit_count DESC, last_visited_epoch_millis DESC
   """)
   fun getAllLocationAggregates(): Flow<List<LocationAggregate>>
 
   @Query("""
     SELECT DISTINCT name FROM meals
-    WHERE location_name = :locationName
+    WHERE normalized_location_name = :normalizedLocationName
     ORDER BY timestamp_epoch_millis DESC
   """)
-  fun getPastMealsForLocation(locationName: String): Flow<List<String>>
+  fun getPastMealsForLocation(normalizedLocationName: String): Flow<List<String>>
 
   @Query("DELETE FROM meals WHERE id = :id")
   suspend fun deleteMealById(id: String)

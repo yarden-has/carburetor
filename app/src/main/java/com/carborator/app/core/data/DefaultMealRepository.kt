@@ -35,18 +35,8 @@ class DefaultMealRepository(
 
   override fun searchMeals(query: String): Flow<List<LoggedMeal>> {
     val normalizedQuery = query.normalizeForSearch()
-    return mealDao.getRecentMeals(limit = 500, offset = 0)
-      .map { entities ->
-        if (normalizedQuery.isBlank()) {
-          entities.map { it.asExternalModel() }
-        } else {
-          entities.filter { entity ->
-            entity.name.normalizeForSearch().contains(normalizedQuery) ||
-              entity.locationName.normalizeForSearch().contains(normalizedQuery) ||
-              entity.notes.normalizeForSearch().contains(normalizedQuery)
-          }.map { it.asExternalModel() }
-        }
-      }
+    return mealDao.searchMeals(normalizedQuery)
+      .map { entities -> entities.map { it.asExternalModel() } }
       .flowOn(dispatcherProvider.io)
   }
 
@@ -68,8 +58,9 @@ class DefaultMealRepository(
   }
 
   override fun getPastMealsForLocation(locationName: String, query: String): Flow<List<String>> {
+    val normalizedLocation = locationName.normalizeForSearch()
     val normalizedQuery = query.normalizeForSearch()
-    return mealDao.getPastMealsForLocation(locationName)
+    return mealDao.getPastMealsForLocation(normalizedLocation)
       .map { names ->
         names.filter { normalizedQuery.isBlank() || it.normalizeForSearch().contains(normalizedQuery) }
       }
