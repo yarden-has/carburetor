@@ -8,6 +8,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.carborator.app.feature.meallog.LogMeal
+import com.carborator.app.feature.meallog.LogMealRoute
 import com.carborator.app.ui.main.MainScreen
 
 @Composable
@@ -21,6 +23,12 @@ fun MainNavigation() {
       entryProvider {
         entry<Main> {
           MainScreen(onItemClick = { navKey -> backStack.add(navKey) }, modifier = Modifier.safeDrawingPadding().padding(16.dp))
+        }
+        entry<LogMeal> {
+          LogMealRoute(
+            onBack = { backStack.removeLastOrNull() },
+            onMealSaved = { backStack.removeLastOrNull() },
+          )
         }
       },
   )

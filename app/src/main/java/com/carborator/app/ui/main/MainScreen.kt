@@ -12,6 +12,14 @@ import androidx.navigation3.runtime.NavKey
 import com.carborator.app.data.DefaultDataRepository
 import com.carborator.app.theme.CarboratorTheme
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.carborator.app.R
+import com.carborator.app.feature.meallog.LogMeal
+
 @Composable
 fun MainScreen(
   onItemClick: (NavKey) -> Unit,
@@ -24,7 +32,11 @@ fun MainScreen(
       // Blank
     }
     is MainScreenUiState.Success -> {
-      MainScreen(data = (state as MainScreenUiState.Success).data, modifier = modifier)
+      MainScreen(
+        data = (state as MainScreenUiState.Success).data,
+        onItemClick = onItemClick,
+        modifier = modifier,
+      )
     }
     is MainScreenUiState.Error -> {
       Text("Error loading data: ${(state as MainScreenUiState.Error).throwable.message}")
@@ -33,8 +45,18 @@ fun MainScreen(
 }
 
 @Composable
-internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
-  Column(modifier) { data.forEach { Greeting(it) } }
+internal fun MainScreen(
+  data: List<String>,
+  onItemClick: (NavKey) -> Unit = {},
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier) {
+    data.forEach { Greeting(it) }
+    Spacer(modifier = Modifier.height(16.dp))
+    Button(onClick = { onItemClick(LogMeal) }) {
+      Text(text = stringResource(R.string.log_meal_title))
+    }
+  }
 }
 
 @Composable
