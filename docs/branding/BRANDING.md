@@ -20,31 +20,36 @@ The official palette is **High-Octane Amber & Charcoal (Palette 2)**, pairing de
 |---|---|---|
 | `brand_charcoal` / `BrandCharcoal` | `#18181B` | App icon background, deep dark theme surfaces |
 | `brand_charcoal_dark` / `BrandCharcoalDark` | `#121214` | Primary dark background / system bars |
-| `brand_charcoal_surface` / `BrandCharcoalSurface` | `#27272A` | Elevated cards, borders, cutouts |
-| `brand_amber` / `BrandAmber` | `#F59E0B` | Primary brand accent, air cleaner, headers, pulleys |
-| `brand_amber_light` / `BrandAmberLight` | `#FDE68A` | High-light bevels, spark accents |
-| `brand_orange` / `BrandOrange` | `#EA580C` | Deep combustion orange, intake flanges, filter body |
-| `brand_orange_light` / `BrandOrangeLight` | `#FB923C` | Air cleaner top plate, exhaust collector highlights |
-| `engine_white` / `EngineWhite` | `#FFFFFF` | Cylinder bank top faces, timing cover, primary highlights |
-| `engine_slate_light` / `EngineSlateLight` | `#E2E8F0` | Beveled valve cover face, intake valley |
-| `engine_slate` / `EngineSlate` | `#94A3B8` | Cylinder head lower walls, oil pan |
+| `brand_charcoal_surface` / `BrandCharcoalSurface` | `#27272A` | Elevated cards, borders, engine block casting |
+| `brand_amber` / `BrandAmber` | `#F59E0B` | Primary brand accent, air cleaner, right headers, timing cover |
+| `brand_amber_light` / `BrandAmberLight` | `#FDE68A` | High-light bevels, air filter ribs, thermostat cap |
+| `brand_orange` / `BrandOrange` | `#EA580C` | Deep combustion orange, intake manifold, left headers |
+| `brand_orange_light` / `BrandOrangeLight` | `#FB923C` | Pulley hub plates and damper rings |
+| `engine_white` / `EngineWhite` | `#FFFFFF` | Symmetrical valve cover faces, pulley bolts, primary highlights |
+| `engine_slate_light` / `EngineSlateLight` | `#E2E8F0` | Cylinder head bevels, silver highlights |
+| `engine_slate` / `EngineSlate` | `#94A3B8` | Oil pan / lower sump |
 | `engine_slate_dark` / `EngineSlateDark` | `#64748B` | Mechanical shadow contours |
 
-* **XML resource:** `app/src/main/res/values/colors.xml`
+* **XML resource:** [`colors.xml`](file:///C:/Projects/carburetor/app/src/main/res/values/colors.xml)
 * **Compose tokens:** `com.carburetor.app.theme.Color.kt`
 
 ---
 
 ## 3. App Icon & Vector Assets
 
-The visual identity is based on the **1A-2 Dynamic 3/4 Isometric V-Engine** design, combining clean flat silhouette planes with clear automotive hardware recognition (round carburetor air cleaner, angled cylinder banks, valve cover ports, exhaust pipes, and crankshaft pulley).
+The visual identity is based on the **Option A1 Front-Elevation Symmetrical V-Engine** design.
+
+### Why Front-Elevation Symmetrical (Option A1)?
+* **Zero Perspective Distortion:** Unlike isometric vectors that can appear warped or skewed when flattened to 2D paths, a front view is mathematically symmetrical across the center axis.
+* **Centered Mass & Stability:** Symmetrical mass anchors naturally inside Android's circular, squircle, and rounded-square icon masks.
+* **Instant Mechanical Readability:** The round carburetor air cleaner crowned on top, finned dual valve covers, sweeping dual exhaust headers, and front dual pulleys communicate an automotive engine at a glance, even down to 48dp on a device screen.
 
 ### Asset Manifest
 
 1. **Adaptive Launcher Foreground**:
    * Location: [`ic_launcher_foreground.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_foreground.xml)
    * Size: 108dp × 108dp
-   * Safe zone: Strictly contained within the central 66–72dp diameter circle to ensure zero clipping across OEM masks (circles, squircles, rounded squares).
+   * Safe zone: Strictly contained within the central 66–72dp diameter circle (x: 24–84, y: 21–82) to ensure zero clipping across OEM masks.
 
 2. **Adaptive Launcher Background**:
    * Location: [`ic_launcher_background.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_background.xml)
@@ -52,12 +57,13 @@ The visual identity is based on the **1A-2 Dynamic 3/4 Isometric V-Engine** desi
 
 3. **Android 13+ Material You Monochrome Layer**:
    * Location: [`ic_launcher_monochrome.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_monochrome.xml)
-   * Uses pure white (`#FFFFFF`) with calibrated alpha channels so Android's dynamic system theme tints the engine icon seamlessly.
+   * Calibrated white silhouette with varying opacities so Android's dynamic system theme tints the engine icon seamlessly.
 
 4. **In-App Vector Logo**:
    * Location: [`ic_carburetor_logo.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_carburetor_logo.xml)
    * Complete standalone squircle badge for in-app headers, splash screens, or about dialogs.
 
 5. **Reference Graphics**:
+   * Front-Elevation A1 Icon Graphic: `docs/branding/assets/carburetor_app_icon_front_a1.jpg`
    * Detailed 3D Hero Render: `docs/branding/assets/carburetor_detailed_engine.jpg`
-   * Flat Isometric App Icon Mockup: `docs/branding/assets/carburetor_app_icon_mockup.jpg`
+   * Isometric Mockup Archive: `docs/branding/assets/carburetor_app_icon_mockup.jpg`
