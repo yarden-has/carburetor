@@ -152,4 +152,28 @@ class LogMealViewModelTest {
     val savedMeals = repository.getPastMealsForLocation("Chipotle").first()
     assertEquals(listOf("Burrito Bowl"), savedMeals)
   }
+
+  @Test
+  fun rapidLocationQueries_cancelPreviousSearchJobsAndDisplayLatestResults() = runTest(testDispatcher) {
+    repository.saveLocation(MealLocation(id = "1", name = "Chipotle", visitCount = 5))
+    repository.saveLocation(MealLocation(id = "2", name = "Home", visitCount = 10))
+
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chi"))
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Hom"))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals("Hom", state.locationQuery)
+    assertEquals(1, state.locationSuggestions.size)
+    assertEquals("Home", state.locationSuggestions.first().name)
+  }
+
+  @Test
+  fun updateCarbs_withInvalidInput_retainsInputAndMarksInvalid() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateCarbs("-5"))
+    assertEquals("-5", viewModel.uiState.value.carbsInput)
+    assertFalse(viewModel.uiState.value.isValidCarbs)
+    assertNull(viewModel.uiState.value.parsedCarbsGrams)
+    assertFalse(viewModel.uiState.value.canSubmit)
+  }
 }

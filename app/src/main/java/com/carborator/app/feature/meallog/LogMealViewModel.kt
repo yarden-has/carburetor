@@ -47,6 +47,8 @@ class LogMealViewModel(
       }
 
       is LogMealAction.ClearLocation -> {
+        locationSearchJob?.cancel()
+        pastMealsJob?.cancel()
         _uiState.update {
           it.copy(
             locationQuery = "",
@@ -123,12 +125,16 @@ class LogMealViewModel(
     }
   }
 
+  private var locationSearchJob: kotlinx.coroutines.Job? = null
+  private var pastMealsJob: kotlinx.coroutines.Job? = null
+
   private fun observeLocationSuggestions(query: String) {
+    locationSearchJob?.cancel()
     if (query.isBlank()) {
       _uiState.update { it.copy(locationSuggestions = emptyList()) }
       return
     }
-    viewModelScope.launch(dispatcherProvider.io) {
+    locationSearchJob = viewModelScope.launch(dispatcherProvider.io) {
       mealRepository.getLocationSuggestions(query).collectLatest { suggestions ->
         _uiState.update { it.copy(locationSuggestions = suggestions) }
       }
@@ -136,11 +142,12 @@ class LogMealViewModel(
   }
 
   private fun observePastMeals(locationName: String) {
+    pastMealsJob?.cancel()
     if (locationName.isBlank()) {
       _uiState.update { it.copy(pastMealSuggestions = emptyList()) }
       return
     }
-    viewModelScope.launch(dispatcherProvider.io) {
+    pastMealsJob = viewModelScope.launch(dispatcherProvider.io) {
       mealRepository.getPastMealsForLocation(locationName).collectLatest { pastMeals ->
         _uiState.update { it.copy(pastMealSuggestions = pastMeals) }
       }
