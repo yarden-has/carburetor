@@ -176,4 +176,49 @@ class LogMealViewModelTest {
     assertNull(viewModel.uiState.value.parsedCarbsGrams)
     assertFalse(viewModel.uiState.value.canSubmit)
   }
+
+  @Test
+  fun updateMealName_queriesPastMealsForLocationAndExpandsDropdown() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 50))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Chipotle", name = "Salad Bowl", carbsGrams = 18))
+
+    viewModel.handleAction(LogMealAction.SelectLocation(MealLocation(id = "c1", name = "Chipotle")))
+    advanceUntilIdle()
+
+    // Type "bur" - should fuzzy match "Burrito Bowl" and expand dropdown
+    viewModel.handleAction(LogMealAction.UpdateMealName("bur"))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals("bur", state.mealName)
+    assertEquals(listOf("Burrito Bowl"), state.pastMealSuggestions)
+    assertTrue(state.isMealNameDropdownExpanded)
+  }
+
+  @Test
+  fun updateMealName_withNoMatches_collapsesDropdown() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 50))
+
+    viewModel.handleAction(LogMealAction.SelectLocation(MealLocation(id = "c1", name = "Chipotle")))
+    advanceUntilIdle()
+
+    viewModel.handleAction(LogMealAction.UpdateMealName("taco"))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals("taco", state.mealName)
+    assertTrue(state.pastMealSuggestions.isEmpty())
+    assertFalse(state.isMealNameDropdownExpanded)
+  }
+
+  @Test
+  fun datePicker_visibilityAndTimestampUpdates() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.SetDatePickerVisible(true))
+    assertTrue(viewModel.uiState.value.isDatePickerVisible)
+
+    val customInstant = Instant.parse("2026-09-26T10:30:00Z")
+    viewModel.handleAction(LogMealAction.UpdateTimestamp(customInstant))
+    assertEquals(customInstant, viewModel.uiState.value.timestamp)
+    assertFalse(viewModel.uiState.value.isDatePickerVisible)
+  }
 }

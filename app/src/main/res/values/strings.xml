@@ -15,4 +15,12 @@
     <string name="log_meal_action_save">Save Meal Log</string>
     <string name="log_meal_back_cd">Navigate back</string>
     <string name="log_meal_now">Now</string>
+    <string name="log_meal_today">Today</string>
+    <string name="log_meal_time_dialog_title">Meal Time</string>
+    <string name="log_meal_date_dialog_title">Meal Date</string>
+    <string name="log_meal_change_date">Change Date</string>
+    <string name="log_meal_dialog_confirm">OK</string>
+    <string name="log_meal_dialog_cancel">Cancel</string>
+    <string name="log_meal_time_picker_cd">Select meal time</string>
+    <string name="log_meal_date_picker_cd">Select meal date</string>
 </resources>

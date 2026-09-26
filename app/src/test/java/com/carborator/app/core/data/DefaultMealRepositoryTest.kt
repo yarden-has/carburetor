@@ -65,4 +65,23 @@ class DefaultMealRepositoryTest {
     assertEquals("Chipotle", locations.first().name)
     assertEquals(1, locations.first().visitCount)
   }
+
+  @Test
+  fun getPastMealsForLocation_fuzzyMatchesMealNameQueryWithDiacriticInvariance() = runTest {
+    repository.logMeal(LoggedMeal(id = "m1", locationName = "Bistro", name = "Crêpe Suzette", carbsGrams = 35))
+    repository.logMeal(LoggedMeal(id = "m2", locationName = "Bistro", name = "Croissant", carbsGrams = 28))
+    repository.logMeal(LoggedMeal(id = "m3", locationName = "Bistro", name = "Quiche Lorraine", carbsGrams = 22))
+
+    // Query "crepe" (no accent) matches "Crêpe Suzette"
+    val crepeResults = repository.getPastMealsForLocation("Bistro", query = "crepe").first()
+    assertEquals(listOf("Crêpe Suzette"), crepeResults)
+
+    // Query "cro" matches "Croissant"
+    val croResults = repository.getPastMealsForLocation("Bistro", query = "cro").first()
+    assertEquals(listOf("Croissant"), croResults)
+
+    // Non-matching query
+    val noResults = repository.getPastMealsForLocation("Bistro", query = "burger").first()
+    assertTrue(noResults.isEmpty())
+  }
 }

@@ -21,9 +21,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,13 +39,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -55,14 +65,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import android.text.format.DateFormat
 import com.carborator.app.R
 import com.carborator.app.core.common.DefaultDispatcherProvider
 import com.carborator.app.core.data.DefaultMealRepository
 import com.carborator.app.core.model.MealLocation
 import com.carborator.app.theme.CarboratorTheme
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -93,8 +110,36 @@ fun LogMealScreen(
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
-  val timeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
+  val zoneId = ZoneId.systemDefault()
+  val timeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(zoneId)
   val formattedTime = timeFormatter.format(uiState.timestamp)
+
+  val todayLocalDate = LocalDate.now(zoneId)
+  val mealLocalDate = uiState.timestamp.atZone(zoneId).toLocalDate()
+  val timestampLabel = when {
+    mealLocalDate == todayLocalDate && Duration.between(uiState.timestamp, Instant.now()).abs().toMinutes() < 2 -> {
+      "${stringResource(R.string.log_meal_now)}, $formattedTime"
+    }
+    mealLocalDate == todayLocalDate -> {
+      "${stringResource(R.string.log_meal_today)}, $formattedTime"
+    }
+    else -> {
+      val dateFormatter = DateTimeFormatter.ofPattern("MMM d").withZone(zoneId)
+      "${dateFormatter.format(uiState.timestamp)}, $formattedTime"
+    }
+  }
+
+  if (uiState.isDatePickerVisible) {
+    LogMealDateTimePicker(
+      initialTimestamp = uiState.timestamp,
+      onConfirm = { newInstant ->
+        onAction(LogMealAction.UpdateTimestamp(newInstant))
+      },
+      onDismiss = {
+        onAction(LogMealAction.SetDatePickerVisible(false))
+      },
+    )
+  }
 
   Scaffold(
     modifier = modifier,
@@ -117,10 +162,10 @@ fun LogMealScreen(
         },
         actions = {
           SuggestionChip(
-            onClick = { /* Future: Date/Time picker dialog */ },
+            onClick = { onAction(LogMealAction.SetDatePickerVisible(true)) },
             label = {
               Text(
-                text = "${stringResource(R.string.log_meal_now)}, $formattedTime",
+                text = timestampLabel,
                 style = MaterialTheme.typography.labelMedium,
               )
             },
@@ -218,6 +263,7 @@ fun LogMealScreen(
           DropdownMenu(
             expanded = uiState.isLocationDropdownExpanded && uiState.locationSuggestions.isNotEmpty(),
             onDismissRequest = { onAction(LogMealAction.SetLocationDropdownExpanded(false)) },
+            properties = PopupProperties(focusable = false),
             modifier = Modifier.fillMaxWidth(0.9f),
           ) {
             uiState.locationSuggestions.forEach { location ->
@@ -287,8 +333,9 @@ fun LogMealScreen(
         )
 
         DropdownMenu(
-          expanded = uiState.isMealNameDropdownExpanded,
+          expanded = uiState.isMealNameDropdownExpanded && uiState.pastMealSuggestions.isNotEmpty(),
           onDismissRequest = { onAction(LogMealAction.SetMealNameDropdownExpanded(false)) },
+          properties = PopupProperties(focusable = false),
           modifier = Modifier.fillMaxWidth(0.9f),
         ) {
           Text(
@@ -411,6 +458,130 @@ fun LogMealScreen(
       Spacer(modifier = Modifier.height(24.dp))
     }
   }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LogMealDateTimePicker(
+  initialTimestamp: Instant,
+  onConfirm: (Instant) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val zoneId = ZoneId.systemDefault()
+  val initialZoned = remember(initialTimestamp) { initialTimestamp.atZone(zoneId) }
+  var selectedLocalDate by remember { mutableStateOf(initialZoned.toLocalDate()) }
+  var isDatePickerOpen by remember { mutableStateOf(false) }
+
+  val timePickerState = rememberTimePickerState(
+    initialHour = initialZoned.hour,
+    initialMinute = initialZoned.minute,
+    is24Hour = DateFormat.is24HourFormat(LocalContext.current),
+  )
+
+  if (isDatePickerOpen) {
+    val initialDateMillis = selectedLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val datePickerState = rememberDatePickerState(
+      initialSelectedDateMillis = initialDateMillis,
+    )
+    DatePickerDialog(
+      onDismissRequest = { isDatePickerOpen = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            datePickerState.selectedDateMillis?.let { utcMillis ->
+              selectedLocalDate = Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
+            }
+            isDatePickerOpen = false
+          }
+        ) {
+          Text(stringResource(R.string.log_meal_dialog_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { isDatePickerOpen = false }) {
+          Text(stringResource(R.string.log_meal_dialog_cancel))
+        }
+      },
+    ) {
+      DatePicker(
+        state = datePickerState,
+        title = {
+          Text(
+            text = stringResource(R.string.log_meal_date_dialog_title),
+            modifier = Modifier.padding(start = 24.dp, top = 16.dp),
+            style = MaterialTheme.typography.titleMedium,
+          )
+        },
+      )
+    }
+  }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(
+        text = stringResource(R.string.log_meal_time_dialog_title),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+      )
+    },
+    text = {
+      Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        val today = LocalDate.now(zoneId)
+        val dateDisplay = if (selectedLocalDate == today) {
+          "${stringResource(R.string.log_meal_today)}, ${DateTimeFormatter.ofPattern("MMM d").format(selectedLocalDate)}"
+        } else {
+          DateTimeFormatter.ofPattern("EEEE, MMM d, yyyy").format(selectedLocalDate)
+        }
+
+        OutlinedCard(
+          shape = MaterialTheme.shapes.small,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = dateDisplay,
+              style = MaterialTheme.typography.bodyMedium,
+              fontWeight = FontWeight.SemiBold,
+            )
+            TextButton(onClick = { isDatePickerOpen = true }) {
+              Text(stringResource(R.string.log_meal_change_date))
+            }
+          }
+        }
+
+        TimePicker(
+          state = timePickerState,
+        )
+      }
+    },
+    confirmButton = {
+      TextButton(
+        onClick = {
+          val updatedLocalTime = LocalTime.of(timePickerState.hour, timePickerState.minute)
+          val updatedZonedDateTime = selectedLocalDate.atTime(updatedLocalTime).atZone(zoneId)
+          onConfirm(updatedZonedDateTime.toInstant())
+        }
+      ) {
+        Text(stringResource(R.string.log_meal_dialog_confirm))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(R.string.log_meal_dialog_cancel))
+      }
+    },
+  )
 }
 
 @Preview(name = "Light Mode", showBackground = true)

@@ -23,14 +23,16 @@ class DefaultMealRepository : MealRepository {
     }
   }
 
-  override fun getPastMealsForLocation(locationName: String): Flow<List<String>> {
+  override fun getPastMealsForLocation(locationName: String, query: String): Flow<List<String>> {
     val normalizedLocation = locationName.normalizeForSearch()
+    val normalizedQuery = query.normalizeForSearch()
     return meals.map { list ->
       list
         .filter { it.locationName.normalizeForSearch() == normalizedLocation }
         .sortedByDescending { it.timestamp }
         .map { it.name }
         .distinct()
+        .filter { normalizedQuery.isBlank() || it.normalizeForSearch().contains(normalizedQuery) }
     }
   }
 

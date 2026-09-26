@@ -25,14 +25,17 @@ class LogMealViewModel(
   fun handleAction(action: LogMealAction) {
     when (action) {
       is LogMealAction.UpdateLocationQuery -> {
+        val updatedLocation = if (_uiState.value.selectedLocation?.name == action.query) _uiState.value.selectedLocation else null
         _uiState.update {
           it.copy(
             locationQuery = action.query,
-            selectedLocation = if (it.selectedLocation?.name == action.query) it.selectedLocation else null,
+            selectedLocation = updatedLocation,
             isLocationDropdownExpanded = action.query.isNotBlank(),
           )
         }
         observeLocationSuggestions(action.query)
+        val currentLocation = updatedLocation?.name ?: action.query.trim()
+        observePastMeals(currentLocation, _uiState.value.mealName)
       }
 
       is LogMealAction.SelectLocation -> {
@@ -43,7 +46,7 @@ class LogMealViewModel(
             isLocationDropdownExpanded = false,
           )
         }
-        observePastMeals(action.location.name)
+        observePastMeals(action.location.name, _uiState.value.mealName)
       }
 
       is LogMealAction.ClearLocation -> {
@@ -56,6 +59,7 @@ class LogMealViewModel(
             locationSuggestions = emptyList(),
             pastMealSuggestions = emptyList(),
             isLocationDropdownExpanded = false,
+            isMealNameDropdownExpanded = false,
           )
         }
       }
@@ -65,7 +69,9 @@ class LogMealViewModel(
       }
 
       is LogMealAction.UpdateMealName -> {
-        _uiState.update { it.copy(mealName = action.name, isMealNameDropdownExpanded = false) }
+        _uiState.update { it.copy(mealName = action.name) }
+        val currentLocation = _uiState.value.selectedLocation?.name ?: _uiState.value.locationQuery.trim()
+        observePastMeals(currentLocation, action.name)
       }
 
       is LogMealAction.SelectPastMeal -> {
@@ -75,6 +81,10 @@ class LogMealViewModel(
 
       is LogMealAction.SetMealNameDropdownExpanded -> {
         _uiState.update { it.copy(isMealNameDropdownExpanded = action.expanded) }
+        if (action.expanded) {
+          val currentLocation = _uiState.value.selectedLocation?.name ?: _uiState.value.locationQuery.trim()
+          observePastMeals(currentLocation, _uiState.value.mealName)
+        }
       }
 
       is LogMealAction.UpdateCarbs -> {
@@ -141,15 +151,20 @@ class LogMealViewModel(
     }
   }
 
-  private fun observePastMeals(locationName: String) {
+  private fun observePastMeals(locationName: String, query: String = "") {
     pastMealsJob?.cancel()
     if (locationName.isBlank()) {
-      _uiState.update { it.copy(pastMealSuggestions = emptyList()) }
+      _uiState.update { it.copy(pastMealSuggestions = emptyList(), isMealNameDropdownExpanded = false) }
       return
     }
     pastMealsJob = viewModelScope.launch(dispatcherProvider.io) {
-      mealRepository.getPastMealsForLocation(locationName).collectLatest { pastMeals ->
-        _uiState.update { it.copy(pastMealSuggestions = pastMeals) }
+      mealRepository.getPastMealsForLocation(locationName, query).collectLatest { pastMeals ->
+        _uiState.update { current ->
+          current.copy(
+            pastMealSuggestions = pastMeals,
+            isMealNameDropdownExpanded = if (query.isNotBlank()) pastMeals.isNotEmpty() else current.isMealNameDropdownExpanded,
+          )
+        }
       }
     }
   }
