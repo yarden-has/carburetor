@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.carbing.app"
+    namespace = "com.carborator.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.carbing.app"
+        applicationId = "com.carborator.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

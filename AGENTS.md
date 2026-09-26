@@ -1,6 +1,6 @@
-# AI Developer Guidelines: Carbing Android Project
+# AI Developer Guidelines: Carborator Android Project
 
-This document establishes the architecture, standards, conventions, and workflows for AI agents and human developers collaborating on the **Carbing** Android repository.
+This document establishes the architecture, standards, conventions, and workflows for AI agents and human developers collaborating on the **Carborator** Android repository.
 
 ---
 
@@ -40,8 +40,8 @@ The codebase follows **Clean Architecture** with **Unidirectional Data Flow (UDF
 
 ### Module & Package Organization
 ```
-com.carbing.app/
-├── CarbingApplication.kt     # Application entry point
+com.carborator.app/
+├── CarboratorApplication.kt     # Application entry point
 ├── MainActivity.kt           # Single activity host
 ├── Navigation.kt             # Navigation 3 graph and route definitions
 ├── core/
