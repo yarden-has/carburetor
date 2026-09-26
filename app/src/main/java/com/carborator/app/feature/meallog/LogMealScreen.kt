@@ -46,6 +46,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,11 +93,20 @@ fun LogMealRoute(
     )
   ),
 ) {
+  DisposableEffect(Unit) {
+    onDispose {
+      viewModel.handleAction(LogMealAction.Reset)
+    }
+  }
+
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   LogMealScreen(
     uiState = uiState,
     onAction = viewModel::handleAction,
-    onBack = onBack,
+    onBack = {
+      viewModel.handleAction(LogMealAction.Reset)
+      onBack()
+    },
     onMealSaved = onMealSaved,
     modifier = Modifier.fillMaxSize().safeDrawingPadding(),
   )
@@ -263,7 +273,7 @@ fun LogMealScreen(
           )
 
           DropdownMenu(
-            expanded = uiState.isLocationDropdownExpanded && uiState.locationSuggestions.isNotEmpty(),
+            expanded = !uiState.isSaving && uiState.isLocationDropdownExpanded && uiState.locationSuggestions.isNotEmpty(),
             onDismissRequest = { onAction(LogMealAction.SetLocationDropdownExpanded(false)) },
             properties = PopupProperties(focusable = false),
             modifier = Modifier.fillMaxWidth(0.9f),
@@ -335,7 +345,7 @@ fun LogMealScreen(
         )
 
         DropdownMenu(
-          expanded = uiState.isMealNameDropdownExpanded && uiState.pastMealSuggestions.isNotEmpty(),
+          expanded = !uiState.isSaving && uiState.isMealNameDropdownExpanded && uiState.pastMealSuggestions.isNotEmpty(),
           onDismissRequest = { onAction(LogMealAction.SetMealNameDropdownExpanded(false)) },
           properties = PopupProperties(focusable = false),
           modifier = Modifier.fillMaxWidth(0.9f),

@@ -21,4 +21,7 @@ sealed interface LogMealAction {
   data class SetDatePickerVisible(val visible: Boolean) : LogMealAction
 
   data class SaveMeal(val onSuccess: () -> Unit = {}) : LogMealAction
+
+  data object DismissDropdowns : LogMealAction
+  data object Reset : LogMealAction
 }

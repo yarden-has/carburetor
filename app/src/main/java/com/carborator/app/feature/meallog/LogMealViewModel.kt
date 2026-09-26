@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.util.UUID
 
 class LogMealViewModel(
@@ -89,19 +91,19 @@ class LogMealViewModel(
 
       is LogMealAction.UpdateCarbs -> {
         val normalized = normalizeDigits(action.input)
-        _uiState.update { it.copy(carbsInput = normalized) }
+        _uiState.update { it.copy(carbsInput = normalized, isMealNameDropdownExpanded = false) }
       }
 
       is LogMealAction.AdjustCarbsBy -> {
         _uiState.update { state ->
           val current = state.parsedCarbsGrams ?: 0
           val updated = maxOf(0, current + action.delta)
-          state.copy(carbsInput = updated.toString())
+          state.copy(carbsInput = updated.toString(), isMealNameDropdownExpanded = false)
         }
       }
 
       is LogMealAction.UpdateNotes -> {
-        _uiState.update { it.copy(notes = action.notes) }
+        _uiState.update { it.copy(notes = action.notes, isMealNameDropdownExpanded = false) }
       }
 
       is LogMealAction.UpdateTimestamp -> {
@@ -112,12 +114,31 @@ class LogMealViewModel(
         _uiState.update { it.copy(isDatePickerVisible = action.visible) }
       }
 
+      is LogMealAction.DismissDropdowns -> {
+        _uiState.update { it.copy(isLocationDropdownExpanded = false, isMealNameDropdownExpanded = false) }
+      }
+
+      is LogMealAction.Reset -> {
+        locationSearchJob?.cancel()
+        pastMealsJob?.cancel()
+        _uiState.value = LogMealUiState(timestamp = Instant.now())
+      }
+
       is LogMealAction.SaveMeal -> {
         val state = _uiState.value
         val carbs = state.parsedCarbsGrams
         if (state.canSubmit && carbs != null) {
           viewModelScope.launch(dispatcherProvider.io) {
-            _uiState.update { it.copy(isSaving = true) }
+            _uiState.update {
+              it.copy(
+                isSaving = true,
+                isMealNameDropdownExpanded = false,
+                isLocationDropdownExpanded = false,
+              )
+            }
+            locationSearchJob?.cancel()
+            pastMealsJob?.cancel()
+
             val meal = LoggedMeal(
               id = UUID.randomUUID().toString(),
               locationName = state.locationQuery.trim(),
@@ -127,8 +148,11 @@ class LogMealViewModel(
               timestamp = state.timestamp,
             )
             mealRepository.logMeal(meal)
-            _uiState.update { it.copy(isSaving = false) }
-            action.onSuccess()
+
+            withContext(dispatcherProvider.main) {
+              _uiState.value = LogMealUiState(timestamp = Instant.now())
+              action.onSuccess()
+            }
           }
         }
       }

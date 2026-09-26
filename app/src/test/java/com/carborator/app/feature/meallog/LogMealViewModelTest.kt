@@ -221,4 +221,71 @@ class LogMealViewModelTest {
     assertEquals(customInstant, viewModel.uiState.value.timestamp)
     assertFalse(viewModel.uiState.value.isDatePickerVisible)
   }
+
+  @Test
+  fun saveMeal_clearsFormAndDismissesDropdowns() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 50))
+    viewModel.handleAction(LogMealAction.SelectLocation(MealLocation(id = "c1", name = "Chipotle")))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Burrito Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("52"))
+    viewModel.handleAction(LogMealAction.UpdateNotes("Extra guac"))
+    viewModel.handleAction(LogMealAction.SetMealNameDropdownExpanded(true))
+    advanceUntilIdle()
+
+    var savedFired = false
+    viewModel.handleAction(LogMealAction.SaveMeal(onSuccess = { savedFired = true }))
+    advanceUntilIdle()
+
+    assertTrue(savedFired)
+    val state = viewModel.uiState.value
+    assertEquals("", state.locationQuery)
+    assertNull(state.selectedLocation)
+    assertEquals("", state.mealName)
+    assertEquals("", state.carbsInput)
+    assertEquals("", state.notes)
+    assertFalse(state.isMealNameDropdownExpanded)
+    assertFalse(state.isLocationDropdownExpanded)
+    assertFalse(state.isSaving)
+  }
+
+  @Test
+  fun reset_clearsAllStateAndDismissesDropdowns() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Tacos"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("35"))
+    viewModel.handleAction(LogMealAction.UpdateNotes("Mild salsa"))
+    viewModel.handleAction(LogMealAction.SetMealNameDropdownExpanded(true))
+    viewModel.handleAction(LogMealAction.SetDatePickerVisible(true))
+
+    viewModel.handleAction(LogMealAction.Reset)
+
+    val state = viewModel.uiState.value
+    assertEquals("", state.locationQuery)
+    assertNull(state.selectedLocation)
+    assertEquals("", state.mealName)
+    assertEquals("", state.carbsInput)
+    assertEquals("", state.notes)
+    assertFalse(state.isMealNameDropdownExpanded)
+    assertFalse(state.isLocationDropdownExpanded)
+    assertFalse(state.isDatePickerVisible)
+  }
+
+  @Test
+  fun updatingCarbsOrNotes_dismissesMealNameDropdown() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 50))
+    viewModel.handleAction(LogMealAction.SelectLocation(MealLocation(id = "c1", name = "Chipotle")))
+    viewModel.handleAction(LogMealAction.SetMealNameDropdownExpanded(true))
+    advanceUntilIdle()
+    assertTrue(viewModel.uiState.value.isMealNameDropdownExpanded)
+
+    viewModel.handleAction(LogMealAction.UpdateCarbs("40"))
+    assertFalse(viewModel.uiState.value.isMealNameDropdownExpanded)
+
+    viewModel.handleAction(LogMealAction.SetMealNameDropdownExpanded(true))
+    advanceUntilIdle()
+    assertTrue(viewModel.uiState.value.isMealNameDropdownExpanded)
+
+    viewModel.handleAction(LogMealAction.UpdateNotes("Some notes"))
+    assertFalse(viewModel.uiState.value.isMealNameDropdownExpanded)
+  }
 }
