@@ -1,70 +1,91 @@
 package com.carburetor.app.core.data
 
+import com.carburetor.app.core.common.DispatcherProvider
+import com.carburetor.app.core.database.dao.MealDao
+import com.carburetor.app.core.database.mapper.asEntity
+import com.carburetor.app.core.database.mapper.asExternalModel
 import com.carburetor.app.core.model.LoggedMeal
 import com.carburetor.app.core.model.MealLocation
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.text.Normalizer
 import java.time.Instant
-import java.util.UUID
 
-class DefaultMealRepository : MealRepository {
+class DefaultMealRepository(
+  private val mealDao: MealDao,
+  private val dispatcherProvider: DispatcherProvider,
+) : MealRepository {
 
-  private val locations = MutableStateFlow<Map<String, MealLocation>>(emptyMap())
-  private val meals = MutableStateFlow<List<LoggedMeal>>(emptyList())
+  override fun getAllMeals(limit: Int, offset: Int): Flow<List<LoggedMeal>> {
+    return mealDao.getRecentMeals(limit = limit, offset = offset)
+      .map { entities -> entities.map { it.asExternalModel() } }
+      .flowOn(dispatcherProvider.io)
+  }
+
+  override fun getMealsBetween(start: Instant, end: Instant): Flow<List<LoggedMeal>> {
+    return mealDao.getMealsBetween(
+      startEpochMillis = start.toEpochMilli(),
+      endEpochMillis = end.toEpochMilli(),
+    )
+      .map { entities -> entities.map { it.asExternalModel() } }
+      .flowOn(dispatcherProvider.io)
+  }
+
+  override fun searchMeals(query: String): Flow<List<LoggedMeal>> {
+    val normalizedQuery = query.normalizeForSearch()
+    return mealDao.getRecentMeals(limit = 500, offset = 0)
+      .map { entities ->
+        if (normalizedQuery.isBlank()) {
+          entities.map { it.asExternalModel() }
+        } else {
+          entities.filter { entity ->
+            entity.name.normalizeForSearch().contains(normalizedQuery) ||
+              entity.locationName.normalizeForSearch().contains(normalizedQuery) ||
+              entity.notes.normalizeForSearch().contains(normalizedQuery)
+          }.map { it.asExternalModel() }
+        }
+      }
+      .flowOn(dispatcherProvider.io)
+  }
+
+  override suspend fun getMealById(id: String): LoggedMeal? {
+    return withContext(dispatcherProvider.io) {
+      mealDao.getMealById(id)?.asExternalModel()
+    }
+  }
 
   override fun getLocationSuggestions(query: String): Flow<List<MealLocation>> {
     val normalizedQuery = query.normalizeForSearch()
-    return locations.map { map ->
-      map.values
-        .filter { it.name.normalizeForSearch().contains(normalizedQuery) }
-        .sortedWith(compareByDescending<MealLocation> { it.visitCount }.thenByDescending { it.lastVisited })
-    }
+    return mealDao.getAllLocationAggregates()
+      .map { aggregates ->
+        aggregates
+          .filter { it.locationName.normalizeForSearch().contains(normalizedQuery) }
+          .map { it.asExternalModel() }
+      }
+      .flowOn(dispatcherProvider.io)
   }
 
   override fun getPastMealsForLocation(locationName: String, query: String): Flow<List<String>> {
-    val normalizedLocation = locationName.normalizeForSearch()
     val normalizedQuery = query.normalizeForSearch()
-    return meals.map { list ->
-      list
-        .filter { it.locationName.normalizeForSearch() == normalizedLocation }
-        .sortedByDescending { it.timestamp }
-        .map { it.name }
-        .distinct()
-        .filter { normalizedQuery.isBlank() || it.normalizeForSearch().contains(normalizedQuery) }
-    }
+    return mealDao.getPastMealsForLocation(locationName)
+      .map { names ->
+        names.filter { normalizedQuery.isBlank() || it.normalizeForSearch().contains(normalizedQuery) }
+      }
+      .flowOn(dispatcherProvider.io)
   }
 
   override suspend fun logMeal(meal: LoggedMeal) {
-    meals.value = listOf(meal) + meals.value
-
-    // Update location visit count or create it
-    val normalizedLoc = meal.locationName.normalizeForSearch()
-    val currentLocations = locations.value.toMutableMap()
-    val existingEntry = currentLocations.values.find { it.name.normalizeForSearch() == normalizedLoc }
-
-    if (existingEntry != null) {
-      currentLocations[existingEntry.id] = existingEntry.copy(
-        visitCount = existingEntry.visitCount + 1,
-        lastVisited = meal.timestamp,
-      )
-    } else {
-      val newId = UUID.randomUUID().toString()
-      currentLocations[newId] = MealLocation(
-        id = newId,
-        name = meal.locationName,
-        visitCount = 1,
-        lastVisited = meal.timestamp,
-      )
+    withContext(dispatcherProvider.io) {
+      mealDao.insertMeal(meal.asEntity())
     }
-    locations.value = currentLocations
   }
 
-  override suspend fun saveLocation(location: MealLocation) {
-    val currentLocations = locations.value.toMutableMap()
-    currentLocations[location.id] = location
-    locations.value = currentLocations
+  override suspend fun deleteMeal(id: String) {
+    withContext(dispatcherProvider.io) {
+      mealDao.deleteMealById(id)
+    }
   }
 
   private fun String.normalizeForSearch(): String {

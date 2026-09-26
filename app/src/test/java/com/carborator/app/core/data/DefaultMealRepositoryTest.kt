@@ -1,10 +1,21 @@
 package com.carburetor.app.core.data
 
+import com.carburetor.app.core.common.DispatcherProvider
+import com.carburetor.app.core.database.dao.MealDao
+import com.carburetor.app.core.database.entity.MealEntity
+import com.carburetor.app.core.database.model.LocationAggregate
 import com.carburetor.app.core.model.LoggedMeal
-import com.carburetor.app.core.model.MealLocation
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -12,28 +23,151 @@ import java.time.Instant
 
 class DefaultMealRepositoryTest {
 
+  private lateinit var fakeDao: FakeMealDao
+  private lateinit var testDispatcher: TestDispatcher
   private lateinit var repository: DefaultMealRepository
+
+  private class TestDispatcherProvider(private val dispatcher: CoroutineDispatcher) : DispatcherProvider {
+    override val main: CoroutineDispatcher get() = dispatcher
+    override val io: CoroutineDispatcher get() = dispatcher
+    override val default: CoroutineDispatcher get() = dispatcher
+    override val unconfined: CoroutineDispatcher get() = dispatcher
+  }
 
   @Before
   fun setUp() {
-    repository = DefaultMealRepository()
+    fakeDao = FakeMealDao()
+    testDispatcher = StandardTestDispatcher()
+    repository = DefaultMealRepository(fakeDao, TestDispatcherProvider(testDispatcher))
   }
 
   @Test
-  fun getLocationSuggestions_matchesDiacriticsAndCaseInsensitively() = runTest {
-    repository.saveLocation(MealLocation(id = "1", name = "Café de París", visitCount = 5))
-    repository.saveLocation(MealLocation(id = "2", name = "Chipotle Mexican Grill", visitCount = 12))
+  fun getAllMeals_returnsMealsOrderedChronologicallyDesc() = runTest(testDispatcher) {
+    val t1 = Instant.ofEpochMilli(1000L)
+    val t2 = Instant.ofEpochMilli(2000L)
+    val t3 = Instant.ofEpochMilli(3000L)
 
-    // Query "cafe" should match "Café de París"
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Home", name = "Breakfast", carbsGrams = 30, timestamp = t1))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Cafe", name = "Dinner", carbsGrams = 50, timestamp = t3))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Work", name = "Lunch", carbsGrams = 40, timestamp = t2))
+
+    val meals = repository.getAllMeals().first()
+    assertEquals(3, meals.size)
+    assertEquals("3", meals[0].id)
+    assertEquals("2", meals[1].id)
+    assertEquals("1", meals[2].id)
+  }
+
+  @Test
+  fun getMealsBetween_filtersByTimestampRangeInclusive() = runTest(testDispatcher) {
+    val t1 = Instant.ofEpochMilli(1000L)
+    val t2 = Instant.ofEpochMilli(2000L)
+    val t3 = Instant.ofEpochMilli(3000L)
+
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Home", name = "M1", carbsGrams = 10, timestamp = t1))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Home", name = "M2", carbsGrams = 20, timestamp = t2))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Home", name = "M3", carbsGrams = 30, timestamp = t3))
+
+    val between = repository.getMealsBetween(t2, t3).first()
+    assertEquals(2, between.size)
+    assertEquals(listOf("3", "2"), between.map { it.id })
+  }
+
+  @Test
+  fun searchMeals_matchesAcrossNameLocationAndNotes() = runTest(testDispatcher) {
+    val now = Instant.now()
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 45, notes = "Brown rice", timestamp = now))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Home", name = "Salmon Salad", carbsGrams = 5, notes = "Chipotle mayo dressing", timestamp = now))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Bakery", name = "Croissant", carbsGrams = 30, notes = "Butter", timestamp = now))
+
+    val chipotleResults = repository.searchMeals("chipotle").first()
+    assertEquals(2, chipotleResults.size)
+    assertTrue(chipotleResults.any { it.id == "1" }) // matches location
+    assertTrue(chipotleResults.any { it.id == "2" }) // matches notes
+
+    val bowlResults = repository.searchMeals("bowl").first()
+    assertEquals(1, bowlResults.size)
+    assertEquals("1", bowlResults.first().id) // matches name
+  }
+
+  @Test
+  fun searchMeals_withBlankQuery_returnsAllRecentMeals() = runTest(testDispatcher) {
+    val now = Instant.now()
+    repository.logMeal(LoggedMeal(id = "1", locationName = "A", name = "Meal 1", carbsGrams = 10, timestamp = now))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "B", name = "Meal 2", carbsGrams = 20, timestamp = now))
+
+    val all = repository.searchMeals("").first()
+    assertEquals(2, all.size)
+  }
+
+  @Test
+  fun searchMeals_matchesDiacriticsAndCaseInsensitively() = runTest(testDispatcher) {
+    val now = Instant.now()
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Bistro", name = "Crêpe Suzette", carbsGrams = 35, timestamp = now))
+
+    val results = repository.searchMeals("crepe").first()
+    assertEquals(1, results.size)
+    assertEquals("1", results.first().id)
+  }
+
+  @Test
+  fun getMealById_returnsMealOrNull() = runTest(testDispatcher) {
+    val meal = LoggedMeal(id = "target-id", locationName = "Diner", name = "Pancakes", carbsGrams = 60)
+    repository.logMeal(meal)
+
+    val found = repository.getMealById("target-id")
+    assertNotNull(found)
+    assertEquals("Pancakes", found?.name)
+
+    val notFound = repository.getMealById("unknown-id")
+    assertNull(notFound)
+  }
+
+  @Test
+  fun deleteMeal_removesMeal() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "del-1", locationName = "Place", name = "Burger", carbsGrams = 30))
+    assertEquals(1, repository.getAllMeals().first().size)
+
+    repository.deleteMeal("del-1")
+    assertTrue(repository.getAllMeals().first().isEmpty())
+  }
+
+  @Test
+  fun getLocationSuggestions_aggregatesVisitCountsAndRecency() = runTest(testDispatcher) {
+    val t1 = Instant.ofEpochMilli(1000L)
+    val t2 = Instant.ofEpochMilli(2000L)
+
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Bowl", carbsGrams = 50, timestamp = t1))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Chipotle", name = "Tacos", carbsGrams = 40, timestamp = t2))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Home", name = "Pasta", carbsGrams = 60, timestamp = t1))
+
+    val suggestions = repository.getLocationSuggestions("").first()
+    assertEquals(2, suggestions.size)
+
+    // Chipotle has 2 visits, Home has 1 visit
+    assertEquals("Chipotle", suggestions[0].name)
+    assertEquals(2, suggestions[0].visitCount)
+    assertEquals(t2, suggestions[0].lastVisited)
+
+    assertEquals("Home", suggestions[1].name)
+    assertEquals(1, suggestions[1].visitCount)
+    assertEquals(t1, suggestions[1].lastVisited)
+  }
+
+  @Test
+  fun getLocationSuggestions_matchesDiacriticsAndCaseInsensitively() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Café de París", name = "Steak", carbsGrams = 5))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Chipotle Mexican Grill", name = "Burrito", carbsGrams = 50))
+
     val results = repository.getLocationSuggestions("cafe").first()
     assertEquals(1, results.size)
     assertEquals("Café de París", results.first().name)
   }
 
   @Test
-  fun getLocationSuggestions_matchesNonEnglishUnicode() = runTest {
-    repository.saveLocation(MealLocation(id = "1", name = "בית קפה שכונתי", visitCount = 3))
-    repository.saveLocation(MealLocation(id = "2", name = "מסעדה איטלקית", visitCount = 1))
+  fun getLocationSuggestions_matchesNonEnglishUnicode() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "בית קפה שכונתי", name = "קפה ומאפה", carbsGrams = 35))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "מסעדה איטלקית", name = "פיצה", carbsGrams = 60))
 
     val results = repository.getLocationSuggestions("בית").first()
     assertEquals(1, results.size)
@@ -41,11 +175,12 @@ class DefaultMealRepositoryTest {
   }
 
   @Test
-  fun getPastMealsForLocation_returnsDistinctMealsForGivenLocation() = runTest {
+  fun getPastMealsForLocation_returnsDistinctMealsForGivenLocation() = runTest(testDispatcher) {
     val timestamp = Instant.now()
     repository.logMeal(LoggedMeal(id = "m1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 52, timestamp = timestamp))
     repository.logMeal(LoggedMeal(id = "m2", locationName = "Chipotle", name = "Salad Bowl", carbsGrams = 18, timestamp = timestamp))
-    repository.logMeal(LoggedMeal(id = "m3", locationName = "Home", name = "Oatmeal", carbsGrams = 30, timestamp = timestamp))
+    repository.logMeal(LoggedMeal(id = "m3", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 52, timestamp = timestamp))
+    repository.logMeal(LoggedMeal(id = "m4", locationName = "Home", name = "Oatmeal", carbsGrams = 30, timestamp = timestamp))
 
     val chipotleMeals = repository.getPastMealsForLocation("Chipotle").first()
     assertEquals(2, chipotleMeals.size)
@@ -57,31 +192,94 @@ class DefaultMealRepositoryTest {
   }
 
   @Test
-  fun logMeal_incrementsLocationVisitCountAndPersistsMeal() = runTest {
-    repository.logMeal(LoggedMeal(id = "m1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 52))
-
-    val locations = repository.getLocationSuggestions("Chipotle").first()
-    assertEquals(1, locations.size)
-    assertEquals("Chipotle", locations.first().name)
-    assertEquals(1, locations.first().visitCount)
-  }
-
-  @Test
-  fun getPastMealsForLocation_fuzzyMatchesMealNameQueryWithDiacriticInvariance() = runTest {
+  fun getPastMealsForLocation_fuzzyMatchesMealNameQueryWithDiacriticInvariance() = runTest(testDispatcher) {
     repository.logMeal(LoggedMeal(id = "m1", locationName = "Bistro", name = "Crêpe Suzette", carbsGrams = 35))
     repository.logMeal(LoggedMeal(id = "m2", locationName = "Bistro", name = "Croissant", carbsGrams = 28))
     repository.logMeal(LoggedMeal(id = "m3", locationName = "Bistro", name = "Quiche Lorraine", carbsGrams = 22))
 
-    // Query "crepe" (no accent) matches "Crêpe Suzette"
     val crepeResults = repository.getPastMealsForLocation("Bistro", query = "crepe").first()
     assertEquals(listOf("Crêpe Suzette"), crepeResults)
 
-    // Query "cro" matches "Croissant"
     val croResults = repository.getPastMealsForLocation("Bistro", query = "cro").first()
     assertEquals(listOf("Croissant"), croResults)
 
-    // Non-matching query
     val noResults = repository.getPastMealsForLocation("Bistro", query = "burger").first()
     assertTrue(noResults.isEmpty())
+  }
+}
+
+class FakeMealDao : MealDao {
+  private val meals = MutableStateFlow<Map<String, MealEntity>>(emptyMap())
+
+  override suspend fun insertMeal(meal: MealEntity) {
+    val current = meals.value.toMutableMap()
+    current[meal.id] = meal
+    meals.value = current
+  }
+
+  override suspend fun getMealById(id: String): MealEntity? {
+    return meals.value[id]
+  }
+
+  override fun getRecentMeals(limit: Int, offset: Int): Flow<List<MealEntity>> {
+    return meals.map { map ->
+      map.values
+        .sortedByDescending { it.timestampEpochMillis }
+        .drop(offset)
+        .take(limit)
+    }
+  }
+
+  override fun getMealsBetween(startEpochMillis: Long, endEpochMillis: Long): Flow<List<MealEntity>> {
+    return meals.map { map ->
+      map.values
+        .filter { it.timestampEpochMillis in startEpochMillis..endEpochMillis }
+        .sortedByDescending { it.timestampEpochMillis }
+    }
+  }
+
+  override fun searchMeals(query: String): Flow<List<MealEntity>> {
+    return meals.map { map ->
+      val q = query.lowercase().trim()
+      map.values
+        .filter {
+          q.isBlank() ||
+            it.name.lowercase().contains(q) ||
+            it.locationName.lowercase().contains(q) ||
+            it.notes.lowercase().contains(q)
+        }
+        .sortedByDescending { it.timestampEpochMillis }
+    }
+  }
+
+  override fun getAllLocationAggregates(): Flow<List<LocationAggregate>> {
+    return meals.map { map ->
+      map.values
+        .groupBy { it.locationName }
+        .map { (locName, entityList) ->
+          LocationAggregate(
+            locationName = locName,
+            visitCount = entityList.size,
+            lastVisitedEpochMillis = entityList.maxOf { it.timestampEpochMillis },
+          )
+        }
+        .sortedWith(compareByDescending<LocationAggregate> { it.visitCount }.thenByDescending { it.lastVisitedEpochMillis })
+    }
+  }
+
+  override fun getPastMealsForLocation(locationName: String): Flow<List<String>> {
+    return meals.map { map ->
+      map.values
+        .filter { it.locationName == locationName }
+        .sortedByDescending { it.timestampEpochMillis }
+        .map { it.name }
+        .distinct()
+    }
+  }
+
+  override suspend fun deleteMealById(id: String) {
+    val current = meals.value.toMutableMap()
+    current.remove(id)
+    meals.value = current
   }
 }

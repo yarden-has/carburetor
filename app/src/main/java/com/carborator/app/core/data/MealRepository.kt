@@ -3,10 +3,30 @@ package com.carburetor.app.core.data
 import com.carburetor.app.core.model.LoggedMeal
 import com.carburetor.app.core.model.MealLocation
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
 interface MealRepository {
+  /** Retrieves chronological meals (most recent first) with optional pagination. */
+  fun getAllMeals(limit: Int = 100, offset: Int = 0): Flow<List<LoggedMeal>>
+
+  /** Retrieves meals logged within a specific time interval. */
+  fun getMealsBetween(start: Instant, end: Instant): Flow<List<LoggedMeal>>
+
+  /** Searches meals across name, location name, and notes. */
+  fun searchMeals(query: String): Flow<List<LoggedMeal>>
+
+  /** Fetches a single meal by ID. */
+  suspend fun getMealById(id: String): LoggedMeal?
+
+  /** Retrieves location suggestions matching [query], sorted by visit count and recency. */
   fun getLocationSuggestions(query: String): Flow<List<MealLocation>>
+
+  /** Retrieves past meal names logged at [locationName] matching [query]. */
   fun getPastMealsForLocation(locationName: String, query: String = ""): Flow<List<String>>
+
+  /** Persists a new logged meal. */
   suspend fun logMeal(meal: LoggedMeal)
-  suspend fun saveLocation(location: MealLocation)
+
+  /** Deletes a meal by ID. */
+  suspend fun deleteMeal(id: String)
 }
