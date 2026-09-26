@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">Carborator</string>
+    <string name="log_meal_title">Log Meal</string>
+    <string name="log_meal_location_label">Location *</string>
+    <string name="log_meal_location_hint">Search or enter location (e.g. Home, Chipotle)</string>
+    <string name="log_meal_location_change">Change</string>
+    <string name="log_meal_name_label">Meal Name *</string>
+    <string name="log_meal_name_hint">e.g. Chicken Rice Bowl</string>
+    <string name="log_meal_past_meals_title">Past meals at this location</string>
+    <string name="log_meal_carbs_label">Total Carbs *</string>
+    <string name="log_meal_unit_grams">grams</string>
+    <string name="log_meal_carbs_hint">0</string>
+    <string name="log_meal_notes_label">Description / Notes (Optional)</string>
+    <string name="log_meal_notes_hint">Add notes on ingredients, fats, proteins...</string>
+    <string name="log_meal_action_save">Save Meal Log</string>
+    <string name="log_meal_back_cd">Navigate back</string>
+    <string name="log_meal_now">Now</string>
+    <string name="log_meal_quick_nudge">Quick Nudge:</string>
 </resources>
