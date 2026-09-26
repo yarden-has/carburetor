@@ -47,8 +47,8 @@ fun MainScreen(
 @Composable
 internal fun MainScreen(
   data: List<String>,
-  onItemClick: (NavKey) -> Unit = {},
   modifier: Modifier = Modifier,
+  onItemClick: (NavKey) -> Unit = {},
 ) {
   Column(modifier) {
     data.forEach { Greeting(it) }

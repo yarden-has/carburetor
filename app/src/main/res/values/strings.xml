@@ -11,9 +11,8 @@
     <string name="log_meal_unit_grams">grams</string>
     <string name="log_meal_carbs_hint">0</string>
     <string name="log_meal_notes_label">Description / Notes (Optional)</string>
-    <string name="log_meal_notes_hint">Add notes on ingredients, fats, proteins...</string>
+    <string name="log_meal_notes_hint">Add notes on ingredients, fats, proteins&#8230;</string>
     <string name="log_meal_action_save">Save Meal Log</string>
     <string name="log_meal_back_cd">Navigate back</string>
     <string name="log_meal_now">Now</string>
-    <string name="log_meal_quick_nudge">Quick Nudge:</string>
 </resources>
