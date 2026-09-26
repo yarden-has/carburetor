@@ -79,6 +79,12 @@ class DefaultMealRepository(
     }
   }
 
+  override suspend fun clearAllMeals() {
+    withContext(dispatcherProvider.io) {
+      mealDao.deleteAllMeals()
+    }
+  }
+
   private fun String.normalizeForSearch(): String {
     return Normalizer.normalize(this, Normalizer.Form.NFD)
       .replace("\\p{M}".toRegex(), "")

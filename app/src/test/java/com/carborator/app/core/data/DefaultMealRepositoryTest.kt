@@ -165,6 +165,17 @@ class DefaultMealRepositoryTest {
   }
 
   @Test
+  fun clearAllMeals_removesAllMealsFromDatabase() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Place A", name = "Meal 1", carbsGrams = 20))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Place B", name = "Meal 2", carbsGrams = 40))
+    assertEquals(2, repository.getAllMeals().first().size)
+
+    repository.clearAllMeals()
+    assertTrue(repository.getAllMeals().first().isEmpty())
+    assertTrue(repository.getLocationSuggestions("").first().isEmpty())
+  }
+
+  @Test
   fun getLocationSuggestions_aggregatesVisitCountsAndRecency() = runTest(testDispatcher) {
     val t1 = Instant.ofEpochMilli(1000L)
     val t2 = Instant.ofEpochMilli(2000L)
@@ -313,5 +324,9 @@ class FakeMealDao : MealDao {
     val current = meals.value.toMutableMap()
     current.remove(id)
     meals.value = current
+  }
+
+  override suspend fun deleteAllMeals() {
+    meals.value = emptyMap()
   }
 }

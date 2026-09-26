@@ -29,4 +29,7 @@ interface MealRepository {
 
   /** Deletes a meal by ID. */
   suspend fun deleteMeal(id: String)
+
+  /** Deletes all logged meals from the database. */
+  suspend fun clearAllMeals()
 }

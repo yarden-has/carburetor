@@ -54,4 +54,7 @@ interface MealDao {
 
   @Query("DELETE FROM meals WHERE id = :id")
   suspend fun deleteMealById(id: String)
+
+  @Query("DELETE FROM meals")
+  suspend fun deleteAllMeals()
 }

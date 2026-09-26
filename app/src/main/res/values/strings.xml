@@ -23,4 +23,11 @@
     <string name="log_meal_dialog_cancel">Cancel</string>
     <string name="log_meal_time_picker_cd">Select meal time</string>
     <string name="log_meal_date_picker_cd">Select meal date</string>
+    <string name="clean_database_button">Clean Database</string>
+    <string name="clean_database_dialog_title">Clean Database?</string>
+    <string name="clean_database_dialog_message">This will remove all logged meals from the database. This action cannot be undone.</string>
+    <string name="clean_database_confirm">Remove All</string>
+    <string name="clean_database_cancel">Cancel</string>
+    <string name="clean_database_success">All logged meals have been removed.</string>
+    <string name="main_logged_meals_count">%1$d meals logged</string>
 </resources>
