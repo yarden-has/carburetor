@@ -1,0 +1,35 @@
+package com.carburetor.app.core.database.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+  tableName = "meals",
+  indices = [
+    Index(value = ["timestamp_epoch_millis"]),
+    Index(value = ["location_name"]),
+    Index(value = ["name"]),
+  ]
+)
+data class MealEntity(
+  @PrimaryKey
+  @ColumnInfo(name = "id")
+  val id: String,
+
+  @ColumnInfo(name = "location_name")
+  val locationName: String,
+
+  @ColumnInfo(name = "name")
+  val name: String,
+
+  @ColumnInfo(name = "carbs_grams")
+  val carbsGrams: Int,
+
+  @ColumnInfo(name = "notes")
+  val notes: String = "",
+
+  @ColumnInfo(name = "timestamp_epoch_millis")
+  val timestampEpochMillis: Long,
+)
