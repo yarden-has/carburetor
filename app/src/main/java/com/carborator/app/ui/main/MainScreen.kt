@@ -1,4 +1,4 @@
-package com.carborator.app.ui.main
+package com.carburetor.app.ui.main
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -9,16 +9,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import com.carborator.app.data.DefaultDataRepository
-import com.carborator.app.theme.CarboratorTheme
+import com.carburetor.app.data.DefaultDataRepository
+import com.carburetor.app.theme.CarburetorTheme
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.carborator.app.R
-import com.carborator.app.feature.meallog.LogMeal
+import com.carburetor.app.R
+import com.carburetor.app.feature.meallog.LogMeal
 
 @Composable
 fun MainScreen(
@@ -67,11 +67,11 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun MainScreenPreview() {
-  CarboratorTheme { MainScreen(listOf("Android")) }
+  CarburetorTheme { MainScreen(listOf("Android")) }
 }
 
 @Preview(showBackground = true, widthDp = 340)
 @Composable
 fun MainScreenPortraitPreview() {
-  CarboratorTheme { MainScreen(listOf("Android")) }
+  CarburetorTheme { MainScreen(listOf("Android")) }
 }

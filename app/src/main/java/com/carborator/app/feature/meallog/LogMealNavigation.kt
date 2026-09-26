@@ -1,4 +1,4 @@
-package com.carborator.app.feature.meallog
+package com.carburetor.app.feature.meallog
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable

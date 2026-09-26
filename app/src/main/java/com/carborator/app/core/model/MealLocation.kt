@@ -1,4 +1,4 @@
-package com.carborator.app.core.model
+package com.carburetor.app.core.model
 
 import java.time.Instant
 

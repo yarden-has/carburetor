@@ -10,7 +10,7 @@
 ## 1. Overview & Objectives
 
 ### 1.1 Purpose
-The **Log Meal** screen is the primary data ingestion point for **Carborator**, an offline-first contextual meal logging and postprandial glucose reference app for Type 1 Diabetics (T1D). 
+The **Log Meal** screen is the primary data ingestion point for **Carburetor**, an offline-first contextual meal logging and postprandial glucose reference app for Type 1 Diabetics (T1D). 
 
 For individuals with T1D, meal logging is a frequent, time-sensitive task often performed immediately before eating to determine insulin doses, or shortly after eating to establish a reference point for postprandial glycemic curves. Minimizing cognitive load, eliminating typing friction for recurring meals, ensuring clinical safety, and supporting international users are core design priorities.
 
@@ -169,7 +169,7 @@ For individuals with T1D, meal logging is a frequent, time-sensitive task often 
 
 ### 5.1 Package Organization
 ```
-com.carborator.app/
+com.carburetor.app/
 ├── core/
 │   ├── model/
 │   │   ├── MealLocation.kt       # Pure domain model: id, name, visitCount
@@ -186,7 +186,7 @@ com.carborator.app/
 
 ### 5.2 Domain Data Models
 ```kotlin
-package com.carborator.app.core.model
+package com.carburetor.app.core.model
 
 import java.time.Instant
 
@@ -209,10 +209,10 @@ data class LoggedMeal(
 
 ### 5.3 UI State & Action Model
 ```kotlin
-package com.carborator.app.feature.meallog
+package com.carburetor.app.feature.meallog
 
 import androidx.compose.runtime.Immutable
-import com.carborator.app.core.model.MealLocation
+import com.carburetor.app.core.model.MealLocation
 import java.time.Instant
 
 @Immutable
@@ -282,7 +282,7 @@ sealed interface LogMealAction {
 
 ## 7. Testing Strategy
 
-### 7.1 Unit Tests (`app/src/test/java/com/carborator/app/feature/meallog/`)
+### 7.1 Unit Tests (`app/src/test/java/com/carburetor/app/feature/meallog/`)
 1. **`LogMealViewModelTest`**:
    - Initial state defaults timestamp to current time, fields empty, `canSubmit = false`.
    - Updating location query filters location suggestions using diacritic-insensitive fuzzy matching (`cafe` -> `Café`).
@@ -293,7 +293,7 @@ sealed interface LogMealAction {
    - Validating `canSubmit` transitions to `true` only when Location, Name, and positive integer Carbs are provided.
    - Saving meal invokes repository and emits completion event.
 
-### 7.2 Instrumented & UI Tests (`app/src/androidTest/java/com/carborator/app/feature/meallog/`)
+### 7.2 Instrumented & UI Tests (`app/src/androidTest/java/com/carburetor/app/feature/meallog/`)
 1. **`LogMealScreenTest`**:
    - Verify all components render properly in LTR and RTL.
    - Verify typing in location shows suggestions.

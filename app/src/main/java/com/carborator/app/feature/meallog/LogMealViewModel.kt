@@ -1,11 +1,11 @@
-package com.carborator.app.feature.meallog
+package com.carburetor.app.feature.meallog
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carborator.app.core.common.DispatcherProvider
-import com.carborator.app.core.data.MealRepository
-import com.carborator.app.core.model.LoggedMeal
-import com.carborator.app.core.model.MealLocation
+import com.carburetor.app.core.common.DispatcherProvider
+import com.carburetor.app.core.data.MealRepository
+import com.carburetor.app.core.model.LoggedMeal
+import com.carburetor.app.core.model.MealLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

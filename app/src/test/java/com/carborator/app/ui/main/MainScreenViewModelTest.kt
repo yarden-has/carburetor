@@ -1,6 +1,6 @@
-package com.carborator.app.ui.main
+package com.carburetor.app.ui.main
 
-import com.carborator.app.data.DataRepository
+import com.carburetor.app.data.DataRepository
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first

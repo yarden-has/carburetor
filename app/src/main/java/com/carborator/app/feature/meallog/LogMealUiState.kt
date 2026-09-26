@@ -1,7 +1,7 @@
-package com.carborator.app.feature.meallog
+package com.carburetor.app.feature.meallog
 
 import androidx.compose.runtime.Immutable
-import com.carborator.app.core.model.MealLocation
+import com.carburetor.app.core.model.MealLocation
 import java.time.Instant
 
 @Immutable

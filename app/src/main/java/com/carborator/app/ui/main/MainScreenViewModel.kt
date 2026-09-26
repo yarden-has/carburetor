@@ -1,9 +1,9 @@
-package com.carborator.app.ui.main
+package com.carburetor.app.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carborator.app.data.DataRepository
-import com.carborator.app.ui.main.MainScreenUiState.Success
+import com.carburetor.app.data.DataRepository
+import com.carburetor.app.ui.main.MainScreenUiState.Success
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch

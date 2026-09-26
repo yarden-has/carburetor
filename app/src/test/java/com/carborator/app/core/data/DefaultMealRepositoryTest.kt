@@ -1,7 +1,7 @@
-package com.carborator.app.core.data
+package com.carburetor.app.core.data
 
-import com.carborator.app.core.model.LoggedMeal
-import com.carborator.app.core.model.MealLocation
+import com.carburetor.app.core.model.LoggedMeal
+import com.carburetor.app.core.model.MealLocation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

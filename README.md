@@ -1,8 +1,8 @@
-# carborator
+# carburetor
 
-**carborator** is an Android application designed specifically for individuals with **Type 1 Diabetes (T1D)** to log, reference, and learn from mealtime experiences.
+**carburetor** is an Android application designed specifically for individuals with **Type 1 Diabetes (T1D)** to log, reference, and learn from mealtime experiences.
 
-By capturing rich contextual information alongside carb counts and post-meal blood sugar outcomes, **carborator** acts as a personal knowledge base to take the guesswork out of future carb counting.
+By capturing rich contextual information alongside carb counts and post-meal blood sugar outcomes, **carburetor** acts as a personal knowledge base to take the guesswork out of future carb counting.
 
 ---
 
@@ -15,7 +15,7 @@ Managing Type 1 Diabetes requires constant estimation of carbohydrate intake and
 - Timing and postprandial glucose curves over the following hours.
 
 **The Vision:**
-Instead of starting from scratch every time you sit down at a restaurant or prepare a familiar meal, **carborator** enables you to quickly query past entries:
+Instead of starting from scratch every time you sit down at a restaurant or prepare a familiar meal, **carburetor** enables you to quickly query past entries:
 > *"What did I order at this restaurant last time, how many carbs did I count, and what did my blood sugar look like over the next 3 to 4 hours?"*
 
 By referencing past data, T1Ds can refine their carb estimation, adjust pre-bolus timing, and make more confident dosing decisions.

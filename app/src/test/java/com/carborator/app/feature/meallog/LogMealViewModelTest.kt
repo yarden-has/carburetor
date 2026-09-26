@@ -1,9 +1,9 @@
-package com.carborator.app.feature.meallog
+package com.carburetor.app.feature.meallog
 
-import com.carborator.app.core.common.DispatcherProvider
-import com.carborator.app.core.data.DefaultMealRepository
-import com.carborator.app.core.model.LoggedMeal
-import com.carborator.app.core.model.MealLocation
+import com.carburetor.app.core.common.DispatcherProvider
+import com.carburetor.app.core.data.DefaultMealRepository
+import com.carburetor.app.core.model.LoggedMeal
+import com.carburetor.app.core.model.MealLocation
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

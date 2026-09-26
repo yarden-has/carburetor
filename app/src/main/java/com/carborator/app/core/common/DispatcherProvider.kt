@@ -1,4 +1,4 @@
-package com.carborator.app.core.common
+package com.carburetor.app.core.common
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

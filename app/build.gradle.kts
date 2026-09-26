@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.carborator.app"
+    namespace = "com.carburetor.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.carborator.app"
+        applicationId = "com.carburetor.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -1,6 +1,6 @@
-# AI Developer Guidelines: Carborator Android Project
+# AI Developer Guidelines: Carburetor Android Project
 
-This document establishes the architecture, standards, conventions, and workflows for AI agents and human developers collaborating on the **Carborator** Android repository.
+This document establishes the architecture, standards, conventions, and workflows for AI agents and human developers collaborating on the **Carburetor** Android repository.
 
 ---
 
@@ -40,8 +40,8 @@ The codebase follows **Clean Architecture** with **Unidirectional Data Flow (UDF
 
 ### Module & Package Organization
 ```
-com.carborator.app/
-├── CarboratorApplication.kt     # Application entry point
+com.carburetor.app/
+├── CarburetorApplication.kt     # Application entry point
 ├── MainActivity.kt           # Single activity host
 ├── Navigation.kt             # Navigation 3 graph and route definitions
 ├── core/

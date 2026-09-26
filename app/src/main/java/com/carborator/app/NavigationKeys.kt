@@ -1,4 +1,4 @@
-package com.carborator.app
+package com.carburetor.app
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable

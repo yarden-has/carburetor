@@ -1,4 +1,4 @@
-package com.carborator.app.feature.meallog
+package com.carburetor.app.feature.meallog
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,11 +69,11 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.text.format.DateFormat
-import com.carborator.app.R
-import com.carborator.app.core.common.DefaultDispatcherProvider
-import com.carborator.app.core.data.DefaultMealRepository
-import com.carborator.app.core.model.MealLocation
-import com.carborator.app.theme.CarboratorTheme
+import com.carburetor.app.R
+import com.carburetor.app.core.common.DefaultDispatcherProvider
+import com.carburetor.app.core.data.DefaultMealRepository
+import com.carburetor.app.core.model.MealLocation
+import com.carburetor.app.theme.CarburetorTheme
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -587,7 +587,7 @@ private fun LogMealDateTimePicker(
 @Preview(name = "Light Mode", showBackground = true)
 @Composable
 fun LogMealScreenPreview() {
-  CarboratorTheme {
+  CarburetorTheme {
     LogMealScreen(
       uiState = LogMealUiState(
         locationQuery = "Chipotle",
@@ -605,7 +605,7 @@ fun LogMealScreenPreview() {
 @Preview(name = "Dark Mode", showBackground = true)
 @Composable
 fun LogMealScreenDarkPreview() {
-  CarboratorTheme(darkTheme = true) {
+  CarburetorTheme(darkTheme = true) {
     LogMealScreen(
       uiState = LogMealUiState(
         locationQuery = "Chipotle",
@@ -623,7 +623,7 @@ fun LogMealScreenDarkPreview() {
 @Composable
 fun LogMealScreenRtlPreview() {
   CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-    CarboratorTheme {
+    CarburetorTheme {
       LogMealScreen(
         uiState = LogMealUiState(
           locationQuery = "בית",

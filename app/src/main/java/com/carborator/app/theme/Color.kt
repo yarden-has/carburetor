@@ -1,4 +1,4 @@
-package com.carborator.app.theme
+package com.carburetor.app.theme
 
 import androidx.compose.ui.graphics.Color
 

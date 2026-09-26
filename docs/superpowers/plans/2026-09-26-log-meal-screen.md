@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the "Log Meal" screen for Carborator allowing Type 1 Diabetic users to log meal location with fuzzy-search, contextual past meal suggestions, direct numeric carbohydrate entry, optional description notes, and timestamp adjustment, with full offline support and internationalization (Unicode & RTL).
+**Goal:** Build the "Log Meal" screen for Carburetor allowing Type 1 Diabetic users to log meal location with fuzzy-search, contextual past meal suggestions, direct numeric carbohydrate entry, optional description notes, and timestamp adjustment, with full offline support and internationalization (Unicode & RTL).
 
 **Architecture:** Clean Architecture with Unidirectional Data Flow (UDF). Domain models in `core/model`, repository in `core/data`, UI layer in `feature/meallog` with stateless Composables observed via ViewModel and `StateFlow`, hosted in Navigation 3.
 
@@ -32,11 +32,11 @@
 ### Task 1: Domain Models & Core Meal Repository Interface
 
 **Files:**
-- Create: `app/src/main/java/com/carborator/app/core/model/MealLocation.kt`
-- Create: `app/src/main/java/com/carborator/app/core/model/LoggedMeal.kt`
-- Create: `app/src/main/java/com/carborator/app/core/data/MealRepository.kt`
-- Create: `app/src/main/java/com/carborator/app/core/data/DefaultMealRepository.kt`
-- Test: `app/src/test/java/com/carborator/app/core/data/DefaultMealRepositoryTest.kt`
+- Create: `app/src/main/java/com/carburetor/app/core/model/MealLocation.kt`
+- Create: `app/src/main/java/com/carburetor/app/core/model/LoggedMeal.kt`
+- Create: `app/src/main/java/com/carburetor/app/core/data/MealRepository.kt`
+- Create: `app/src/main/java/com/carburetor/app/core/data/DefaultMealRepository.kt`
+- Test: `app/src/test/java/com/carburetor/app/core/data/DefaultMealRepositoryTest.kt`
 
 **Interfaces:**
 - Produces:
@@ -52,23 +52,23 @@
 
 - [ ] **Step 1: Write failing unit test for `DefaultMealRepository`**
   Test fuzzy search with diacritics (`cafe` matches `Café`), past meal retrieval by location, and saving a meal.
-  File: `app/src/test/java/com/carborator/app/core/data/DefaultMealRepositoryTest.kt`
+  File: `app/src/test/java/com/carburetor/app/core/data/DefaultMealRepositoryTest.kt`
 
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `.\gradlew.bat test --tests "com.carborator.app.core.data.DefaultMealRepositoryTest"`
+  Run: `.\gradlew.bat test --tests "com.carburetor.app.core.data.DefaultMealRepositoryTest"`
   Expected: Compilation failure (classes not found).
 
 - [ ] **Step 3: Implement domain models and `DefaultMealRepository`**
-  - Implement `MealLocation` and `LoggedMeal` in `app/src/main/java/com/carborator/app/core/model/`.
-  - Implement `MealRepository` and `DefaultMealRepository` with Unicode NFD normalization in `app/src/main/java/com/carborator/app/core/data/`.
+  - Implement `MealLocation` and `LoggedMeal` in `app/src/main/java/com/carburetor/app/core/model/`.
+  - Implement `MealRepository` and `DefaultMealRepository` with Unicode NFD normalization in `app/src/main/java/com/carburetor/app/core/data/`.
 
 - [ ] **Step 4: Run test to verify it passes**
-  Run: `.\gradlew.bat test --tests "com.carborator.app.core.data.DefaultMealRepositoryTest"`
+  Run: `.\gradlew.bat test --tests "com.carburetor.app.core.data.DefaultMealRepositoryTest"`
   Expected: PASS.
 
 - [ ] **Step 5: Commit**
   ```powershell
-  git add app/src/main/java/com/carborator/app/core/model app/src/main/java/com/carborator/app/core/data app/src/test/java/com/carborator/app/core/data
+  git add app/src/main/java/com/carburetor/app/core/model app/src/main/java/com/carburetor/app/core/data app/src/test/java/com/carburetor/app/core/data
   git commit -m "feat(core): add meal domain models and repository interface"
   ```
 
@@ -77,10 +77,10 @@
 ### Task 2: Log Meal UI State, Actions & ViewModel
 
 **Files:**
-- Create: `app/src/main/java/com/carborator/app/feature/meallog/LogMealUiState.kt`
-- Create: `app/src/main/java/com/carborator/app/feature/meallog/LogMealAction.kt`
-- Create: `app/src/main/java/com/carborator/app/feature/meallog/LogMealViewModel.kt`
-- Test: `app/src/test/java/com/carborator/app/feature/meallog/LogMealViewModelTest.kt`
+- Create: `app/src/main/java/com/carburetor/app/feature/meallog/LogMealUiState.kt`
+- Create: `app/src/main/java/com/carburetor/app/feature/meallog/LogMealAction.kt`
+- Create: `app/src/main/java/com/carburetor/app/feature/meallog/LogMealViewModel.kt`
+- Test: `app/src/test/java/com/carburetor/app/feature/meallog/LogMealViewModelTest.kt`
 
 **Interfaces:**
 - Consumes: `MealRepository`, `MealLocation`, `LoggedMeal`, `DispatcherProvider`
@@ -120,10 +120,10 @@
   - Carbs nudges (`+5`, `-5`) with floor at 0.
   - `canSubmit` validation rules (non-empty Location, non-empty Name, positive Carbs).
   - Saving meal creates `LoggedMeal` and completes successfully.
-  File: `app/src/test/java/com/carborator/app/feature/meallog/LogMealViewModelTest.kt`
+  File: `app/src/test/java/com/carburetor/app/feature/meallog/LogMealViewModelTest.kt`
 
 - [ ] **Step 2: Run test to verify it fails**
-  Run: `.\gradlew.bat test --tests "com.carborator.app.feature.meallog.LogMealViewModelTest"`
+  Run: `.\gradlew.bat test --tests "com.carburetor.app.feature.meallog.LogMealViewModelTest"`
   Expected: Compilation failure (classes not found).
 
 - [ ] **Step 3: Implement `LogMealUiState`, `LogMealAction`, and `LogMealViewModel`**
@@ -131,12 +131,12 @@
   - Implement ViewModel observing repository flows, handling actions, and exposing `uiState` via `stateIn`.
 
 - [ ] **Step 4: Run test to verify it passes**
-  Run: `.\gradlew.bat test --tests "com.carborator.app.feature.meallog.LogMealViewModelTest"`
+  Run: `.\gradlew.bat test --tests "com.carburetor.app.feature.meallog.LogMealViewModelTest"`
   Expected: PASS.
 
 - [ ] **Step 5: Commit**
   ```powershell
-  git add app/src/main/java/com/carborator/app/feature/meallog app/src/test/java/com/carborator/app/feature/meallog
+  git add app/src/main/java/com/carburetor/app/feature/meallog app/src/test/java/com/carburetor/app/feature/meallog
   git commit -m "feat(meallog): add LogMealViewModel, UiState, and unit tests"
   ```
 
@@ -169,7 +169,7 @@
 ### Task 4: Compose UI Implementation for Log Meal Screen
 
 **Files:**
-- Create: `app/src/main/java/com/carborator/app/feature/meallog/LogMealScreen.kt`
+- Create: `app/src/main/java/com/carburetor/app/feature/meallog/LogMealScreen.kt`
 
 **Interfaces:**
 - Consumes: `LogMealUiState`, `LogMealAction`, `LogMealViewModel`
@@ -206,7 +206,7 @@
 
 - [ ] **Step 3: Commit**
   ```powershell
-  git add app/src/main/java/com/carborator/app/feature/meallog/LogMealScreen.kt
+  git add app/src/main/java/com/carburetor/app/feature/meallog/LogMealScreen.kt
   git commit -m "feat(meallog): implement LogMealScreen composables with previews"
   ```
 
@@ -215,16 +215,16 @@
 ### Task 5: Navigation 3 Route Wiring & Entry Point
 
 **Files:**
-- Create: `app/src/main/java/com/carborator/app/feature/meallog/LogMealNavigation.kt`
-- Modify: `app/src/main/java/com/carborator/app/Navigation.kt`
-- Modify: `app/src/main/java/com/carborator/app/ui/main/MainScreen.kt`
+- Create: `app/src/main/java/com/carburetor/app/feature/meallog/LogMealNavigation.kt`
+- Modify: `app/src/main/java/com/carburetor/app/Navigation.kt`
+- Modify: `app/src/main/java/com/carburetor/app/ui/main/MainScreen.kt`
 
 **Interfaces:**
 - Produces: `data object LogMeal : NavKey` destination
 - Consumes: `NavDisplay`, `rememberNavBackStack`
 
 - [ ] **Step 1: Define `LogMeal` NavKey and route provider**
-  File: `app/src/main/java/com/carborator/app/feature/meallog/LogMealNavigation.kt`
+  File: `app/src/main/java/com/carburetor/app/feature/meallog/LogMealNavigation.kt`
 
 - [ ] **Step 2: Wire `LogMeal` into `MainNavigation` in `Navigation.kt`**
   Add entry for `LogMeal` NavKey to display `LogMealRoute` with backstack navigation.
@@ -238,7 +238,7 @@
 
 - [ ] **Step 5: Commit**
   ```powershell
-  git add app/src/main/java/com/carborator/app/Navigation.kt app/src/main/java/com/carborator/app/ui/main/MainScreen.kt app/src/main/java/com/carborator/app/feature/meallog/LogMealNavigation.kt
+  git add app/src/main/java/com/carburetor/app/Navigation.kt app/src/main/java/com/carburetor/app/ui/main/MainScreen.kt app/src/main/java/com/carburetor/app/feature/meallog/LogMealNavigation.kt
   git commit -m "feat(navigation): wire LogMeal screen into Navigation 3 backstack"
   ```
 

@@ -1,4 +1,4 @@
-package com.carborator.app.core.common
+package com.carburetor.app.core.common
 
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
