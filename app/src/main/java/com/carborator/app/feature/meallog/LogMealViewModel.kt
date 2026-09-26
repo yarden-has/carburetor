@@ -185,4 +185,17 @@ class LogMealViewModel(
       }
     }
   }
+
+  companion object {
+    fun provideFactory(
+      repository: MealRepository,
+      dispatcherProvider: DispatcherProvider = com.carburetor.app.core.common.DefaultDispatcherProvider(),
+    ): androidx.lifecycle.ViewModelProvider.Factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return LogMealViewModel(repository, dispatcherProvider) as T
+      }
+    }
+  }
 }
+

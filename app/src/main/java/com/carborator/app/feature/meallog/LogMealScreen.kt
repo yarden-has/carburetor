@@ -86,9 +86,11 @@ import java.time.format.DateTimeFormatter
 fun LogMealRoute(
   onBack: () -> Unit,
   onMealSaved: () -> Unit,
-  viewModel: LogMealViewModel = viewModel {
-    LogMealViewModel(DefaultMealRepository(), DefaultDispatcherProvider())
-  },
+  viewModel: LogMealViewModel = viewModel(
+    factory = LogMealViewModel.provideFactory(
+      (LocalContext.current.applicationContext as com.carburetor.app.CarburetorApplication).container.mealRepository
+    )
+  ),
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   LogMealScreen(

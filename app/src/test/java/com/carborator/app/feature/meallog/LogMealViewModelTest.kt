@@ -29,7 +29,6 @@ class LogMealViewModelTest {
 
   @Before
   fun setUp() {
-    repository = DefaultMealRepository()
     testDispatcher = StandardTestDispatcher()
     dispatcherProvider = object : DispatcherProvider {
       override val main: CoroutineDispatcher = testDispatcher
@@ -37,6 +36,7 @@ class LogMealViewModelTest {
       override val default: CoroutineDispatcher = testDispatcher
       override val unconfined: CoroutineDispatcher = testDispatcher
     }
+    repository = DefaultMealRepository(com.carburetor.app.core.data.FakeMealDao(), dispatcherProvider)
     viewModel = LogMealViewModel(repository, dispatcherProvider)
   }
 
@@ -54,8 +54,8 @@ class LogMealViewModelTest {
 
   @Test
   fun updateLocationQuery_updatesStateAndFuzzyMatchesSuggestions() = runTest(testDispatcher) {
-    repository.saveLocation(MealLocation(id = "1", name = "Chipotle Mexican Grill", visitCount = 10))
-    repository.saveLocation(MealLocation(id = "2", name = "Home Kitchen", visitCount = 25))
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle Mexican Grill", name = "Burrito", carbsGrams = 45))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Home Kitchen", name = "Soup", carbsGrams = 20))
 
     viewModel.handleAction(LogMealAction.UpdateLocationQuery("chip"))
     advanceUntilIdle()
@@ -155,8 +155,8 @@ class LogMealViewModelTest {
 
   @Test
   fun rapidLocationQueries_cancelPreviousSearchJobsAndDisplayLatestResults() = runTest(testDispatcher) {
-    repository.saveLocation(MealLocation(id = "1", name = "Chipotle", visitCount = 5))
-    repository.saveLocation(MealLocation(id = "2", name = "Home", visitCount = 10))
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Bowl", carbsGrams = 40))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Home", name = "Salad", carbsGrams = 10))
 
     viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chi"))
     viewModel.handleAction(LogMealAction.UpdateLocationQuery("Hom"))
