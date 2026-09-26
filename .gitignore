@@ -38,3 +38,4 @@ Thumbs.db
 # Agent skills cache or scratch directory
 .system_generated/
 scratch/
+.superpowers/

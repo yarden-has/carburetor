@@ -101,6 +101,13 @@ com.carborator.app/
 - Use mappers between database entities and domain models.
 - Expose data streams as `Flow<T>`.
 
+### Internationalization (i18n), Localization & Text Input Handling
+- **Full Unicode Support**: All user text inputs (meal location, meal name, description/notes, tags, search bars) must fully support arbitrary non-English UTF-8 Unicode input (Hebrew, Arabic, Japanese, Chinese, Cyrillic, Latin with diacritics/accents like `é`, `ñ`, `ü`). Never impose ASCII-only filters, length constraints based on bytes rather than code points, or restrictive character masks.
+- **Bidirectional (RTL/LTR) Layouts**: The UI must adapt seamlessly to Right-to-Left (RTL) locales. Use logical properties (`start`/`end` instead of `left`/`right`), test cursor behavior and alignment in text fields, and ensure layout mirroring functions naturally.
+- **Locale-Aware Search & Matching**: Any search or autocomplete mechanism (e.g. fuzzy-searching locations or matching past meal names) must be locale-aware, case-insensitive, and diacritic-insensitive (e.g. using `java.text.Normalizer` or Unicode collation) so users can search effectively in any language.
+- **Localized Number Parsing**: For numeric inputs (such as carbohydrate grams), handle localized number inputs and digit formats (including Arabic-Indic numerals) gracefully.
+- **Resource Externalization**: Never hardcode user-facing text, button labels, error messages, or placeholders in composables; extract them to `res/values/strings.xml` with translatable formatting.
+
 ---
 
 ## 4. Testing Standards
@@ -149,3 +156,4 @@ com.carborator.app/
 1. **Verify Before Completion**: Always run `.\gradlew.bat test` to confirm changes compile and pass before declaring tasks complete.
 2. **Follow Existing Style**: Adhere to existing patterns, indentation, and structure.
 3. **No Unrequested Logic**: Do not speculate on future features; build only the requested increment.
+4. **Internationalization & Input Handling**: Ensure all screens and components support arbitrary non-English languages, Unicode text inputs, RTL/LTR layouts, and locale-aware search without ASCII-only assumptions.
