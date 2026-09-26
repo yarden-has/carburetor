@@ -1,0 +1,155 @@
+package com.carborator.app.feature.meallog
+
+import com.carborator.app.core.common.DispatcherProvider
+import com.carborator.app.core.data.DefaultMealRepository
+import com.carborator.app.core.model.LoggedMeal
+import com.carborator.app.core.model.MealLocation
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LogMealViewModelTest {
+
+  private lateinit var repository: DefaultMealRepository
+  private lateinit var testDispatcher: CoroutineDispatcher
+  private lateinit var dispatcherProvider: DispatcherProvider
+  private lateinit var viewModel: LogMealViewModel
+
+  @Before
+  fun setUp() {
+    repository = DefaultMealRepository()
+    testDispatcher = StandardTestDispatcher()
+    dispatcherProvider = object : DispatcherProvider {
+      override val main: CoroutineDispatcher = testDispatcher
+      override val io: CoroutineDispatcher = testDispatcher
+      override val default: CoroutineDispatcher = testDispatcher
+      override val unconfined: CoroutineDispatcher = testDispatcher
+    }
+    viewModel = LogMealViewModel(repository, dispatcherProvider)
+  }
+
+  @Test
+  fun initialState_hasEmptyFieldsAndCannotSubmit() = runTest(testDispatcher) {
+    val state = viewModel.uiState.value
+    assertEquals("", state.locationQuery)
+    assertNull(state.selectedLocation)
+    assertEquals("", state.mealName)
+    assertEquals("", state.carbsInput)
+    assertEquals("", state.notes)
+    assertFalse(state.canSubmit)
+    assertFalse(state.isSaving)
+  }
+
+  @Test
+  fun updateLocationQuery_updatesStateAndFuzzyMatchesSuggestions() = runTest(testDispatcher) {
+    repository.saveLocation(MealLocation(id = "1", name = "Chipotle Mexican Grill", visitCount = 10))
+    repository.saveLocation(MealLocation(id = "2", name = "Home Kitchen", visitCount = 25))
+
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("chip"))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals("chip", state.locationQuery)
+    assertEquals(1, state.locationSuggestions.size)
+    assertEquals("Chipotle Mexican Grill", state.locationSuggestions.first().name)
+  }
+
+  @Test
+  fun selectLocation_loadsPastMealsForThatLocation() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 50))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Chipotle", name = "Salad Bowl", carbsGrams = 18))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Home", name = "Scrambled Eggs", carbsGrams = 4))
+
+    viewModel.handleAction(LogMealAction.SelectLocation(MealLocation(id = "c1", name = "Chipotle")))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals("Chipotle", state.locationQuery)
+    assertEquals("Chipotle", state.selectedLocation?.name)
+    assertEquals(2, state.pastMealSuggestions.size)
+    assertTrue(state.pastMealSuggestions.contains("Burrito Bowl"))
+    assertTrue(state.pastMealSuggestions.contains("Salad Bowl"))
+  }
+
+  @Test
+  fun selectPastMeal_setsMealNameAndLeavesCarbsEmptyForClinicalSafety() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.SelectPastMeal("Burrito Bowl"))
+
+    val state = viewModel.uiState.value
+    assertEquals("Burrito Bowl", state.mealName)
+    // CLINICAL SAFETY: carbsInput MUST stay empty so user explicitly types portion carbs!
+    assertEquals("", state.carbsInput)
+  }
+
+  @Test
+  fun updateCarbs_parsesAsciiAndLocalizedDigitsCorrectly() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateCarbs("45"))
+    assertEquals("45", viewModel.uiState.value.carbsInput)
+    assertTrue(viewModel.uiState.value.isValidCarbs)
+    assertEquals(45, viewModel.uiState.value.parsedCarbsGrams)
+
+    // Localized Arabic-Indic digits ٤٥ (45)
+    viewModel.handleAction(LogMealAction.UpdateCarbs("٤٥"))
+    assertEquals("45", viewModel.uiState.value.carbsInput)
+    assertEquals(45, viewModel.uiState.value.parsedCarbsGrams)
+  }
+
+  @Test
+  fun adjustCarbsBy_incrementsAndDecrementsWithZeroFloor() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateCarbs("40"))
+    viewModel.handleAction(LogMealAction.AdjustCarbsBy(5))
+    assertEquals("45", viewModel.uiState.value.carbsInput)
+
+    viewModel.handleAction(LogMealAction.AdjustCarbsBy(10))
+    assertEquals("55", viewModel.uiState.value.carbsInput)
+
+    viewModel.handleAction(LogMealAction.AdjustCarbsBy(-60))
+    assertEquals("0", viewModel.uiState.value.carbsInput)
+  }
+
+  @Test
+  fun validation_canSubmitOnlyWhenRequiredFieldsAreValid() = runTest(testDispatcher) {
+    assertFalse(viewModel.uiState.value.canSubmit)
+
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Home"))
+    assertFalse(viewModel.uiState.value.canSubmit)
+
+    viewModel.handleAction(LogMealAction.UpdateMealName("Pancakes"))
+    assertFalse(viewModel.uiState.value.canSubmit)
+
+    // Carbs must be > 0
+    viewModel.handleAction(LogMealAction.UpdateCarbs("0"))
+    assertFalse(viewModel.uiState.value.canSubmit)
+
+    viewModel.handleAction(LogMealAction.UpdateCarbs("45"))
+    assertTrue(viewModel.uiState.value.canSubmit)
+  }
+
+  @Test
+  fun saveMeal_persistsMealToRepository() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Burrito Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("52"))
+    viewModel.handleAction(LogMealAction.UpdateNotes("Brown rice, black beans"))
+
+    var mealSavedCallbackFired = false
+    viewModel.handleAction(LogMealAction.SaveMeal(onSuccess = { mealSavedCallbackFired = true }))
+    advanceUntilIdle()
+
+    assertTrue(mealSavedCallbackFired)
+    val savedMeals = repository.getPastMealsForLocation("Chipotle").first()
+    assertEquals(listOf("Burrito Bowl"), savedMeals)
+  }
+}

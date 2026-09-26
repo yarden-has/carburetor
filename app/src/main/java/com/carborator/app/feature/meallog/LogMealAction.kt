@@ -1,0 +1,24 @@
+package com.carborator.app.feature.meallog
+
+import com.carborator.app.core.model.MealLocation
+import java.time.Instant
+
+sealed interface LogMealAction {
+  data class UpdateLocationQuery(val query: String) : LogMealAction
+  data class SelectLocation(val location: MealLocation) : LogMealAction
+  data object ClearLocation : LogMealAction
+  data class SetLocationDropdownExpanded(val expanded: Boolean) : LogMealAction
+
+  data class UpdateMealName(val name: String) : LogMealAction
+  data class SelectPastMeal(val name: String) : LogMealAction
+  data class SetMealNameDropdownExpanded(val expanded: Boolean) : LogMealAction
+
+  data class UpdateCarbs(val input: String) : LogMealAction
+  data class AdjustCarbsBy(val delta: Int) : LogMealAction
+
+  data class UpdateNotes(val notes: String) : LogMealAction
+  data class UpdateTimestamp(val timestamp: Instant) : LogMealAction
+  data class SetDatePickerVisible(val visible: Boolean) : LogMealAction
+
+  data class SaveMeal(val onSuccess: () -> Unit = {}) : LogMealAction
+}
