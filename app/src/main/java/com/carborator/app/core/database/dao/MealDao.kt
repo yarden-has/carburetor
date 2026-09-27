@@ -38,6 +38,31 @@ interface MealDao {
   fun searchMeals(query: String): Flow<List<MealEntity>>
 
   @Query("""
+    SELECT * FROM meals 
+    WHERE (:query = '' 
+       OR normalized_name LIKE '%' || :query || '%' 
+       OR normalized_location_name LIKE '%' || :query || '%')
+    ORDER BY timestamp_epoch_millis DESC
+  """)
+  fun searchMealsByNameAndLocation(query: String): Flow<List<MealEntity>>
+
+  @Query("""
+    SELECT * FROM meals 
+    WHERE normalized_location_name = :normalizedLocation 
+      AND normalized_name = :normalizedName 
+      AND id != :excludeId
+    ORDER BY timestamp_epoch_millis DESC
+  """)
+  fun getMatchingPastEntries(
+    normalizedLocation: String,
+    normalizedName: String,
+    excludeId: String,
+  ): Flow<List<MealEntity>>
+
+  @Query("UPDATE meals SET notes = :notes, normalized_notes = :normalizedNotes WHERE id = :id")
+  suspend fun updateMealNotes(id: String, notes: String, normalizedNotes: String)
+
+  @Query("""
     SELECT MAX(location_name) AS location_name, COUNT(*) AS visit_count, MAX(timestamp_epoch_millis) AS last_visited_epoch_millis
     FROM meals
     GROUP BY normalized_location_name

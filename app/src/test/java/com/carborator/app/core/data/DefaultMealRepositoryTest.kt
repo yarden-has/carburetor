@@ -295,6 +295,43 @@ class FakeMealDao : MealDao {
     }
   }
 
+  override fun searchMealsByNameAndLocation(query: String): Flow<List<MealEntity>> {
+    return meals.map { map ->
+      val q = query.lowercase().trim()
+      map.values
+        .filter {
+          q.isBlank() ||
+            it.normalizedName.contains(q) ||
+            it.normalizedLocationName.contains(q)
+        }
+        .sortedByDescending { it.timestampEpochMillis }
+    }
+  }
+
+  override fun getMatchingPastEntries(
+    normalizedLocation: String,
+    normalizedName: String,
+    excludeId: String,
+  ): Flow<List<MealEntity>> {
+    return meals.map { map ->
+      map.values
+        .filter {
+          it.normalizedLocationName == normalizedLocation &&
+            it.normalizedName == normalizedName &&
+            it.id != excludeId
+        }
+        .sortedByDescending { it.timestampEpochMillis }
+    }
+  }
+
+  override suspend fun updateMealNotes(id: String, notes: String, normalizedNotes: String) {
+    val current = meals.value.toMutableMap()
+    val existing = current[id] ?: return
+    current[id] = existing.copy(notes = notes, normalizedNotes = normalizedNotes)
+    meals.value = current
+  }
+
+
   override fun getAllLocationAggregates(): Flow<List<LocationAggregate>> {
     return meals.map { map ->
       map.values
