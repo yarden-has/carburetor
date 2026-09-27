@@ -177,4 +177,55 @@ class HistoryViewModelTest {
 
     collectJob.cancel()
   }
+
+  @Test
+  fun searchQuery_emitsImmediatelyWithoutDebounce() = runTest(testDispatcher) {
+    val viewModel = HistoryViewModel(
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+
+    assertEquals("", viewModel.searchQuery.value)
+
+    viewModel.handleAction(HistoryAction.UpdateSearchQuery("pasta"))
+    assertEquals("pasta", viewModel.searchQuery.value)
+
+    viewModel.handleAction(HistoryAction.ClearSearchQuery)
+    assertEquals("", viewModel.searchQuery.value)
+  }
+
+  @Test
+  fun clearAllMeals_deletesAllMealsFromRepository() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "1",
+      locationName = "Sweetgreen",
+      name = "Kale Caesar",
+      carbsGrams = 25,
+      timestamp = fixedNow,
+    )
+    repository.logMeal(meal)
+
+    val viewModel = HistoryViewModel(
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    var state = viewModel.uiState.value as HistoryUiState.Success
+    assertEquals(1, state.meals.size)
+
+    viewModel.handleAction(HistoryAction.ClearAllMeals)
+    advanceUntilIdle()
+
+    state = viewModel.uiState.value as HistoryUiState.Success
+    assertEquals(0, state.meals.size)
+
+    collectJob.cancel()
+  }
 }

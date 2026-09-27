@@ -7,6 +7,7 @@ import com.carburetor.app.core.data.MealRepository
 import com.carburetor.app.core.model.LoggedMeal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,7 @@ class HistoryViewModel(
 ) : ViewModel() {
 
   private val _searchQuery = MutableStateFlow("")
+  val searchQuery: StateFlow<String> = _searchQuery
 
   val uiState: StateFlow<HistoryUiState> = _searchQuery
     .debounce { query -> if (query.isEmpty()) 0L else 150L }
@@ -67,8 +69,18 @@ class HistoryViewModel(
       is HistoryAction.ClearSearchQuery -> {
         _searchQuery.value = ""
       }
+      is HistoryAction.ClearAllMeals -> {
+        clearAllMeals()
+      }
     }
   }
+
+  fun clearAllMeals() {
+    viewModelScope.launch(dispatcherProvider.io) {
+      mealRepository.clearAllMeals()
+    }
+  }
+
 
   private fun toMealHistoryItem(meal: LoggedMeal, now: Instant): MealHistoryItem {
     val duration = Duration.between(meal.timestamp, now).abs()

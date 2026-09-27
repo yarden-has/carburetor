@@ -34,6 +34,11 @@ fun MainNavigation() {
           MealInfoRoute(
             mealId = key.mealId,
             onBack = { backStack.removeLastOrNull() },
+            onNavigateHome = {
+              while (backStack.size > 1) {
+                backStack.removeLastOrNull()
+              }
+            },
             onNavigateToMeal = { otherMealId -> backStack.add(MealInfo(otherMealId)) },
           )
         }

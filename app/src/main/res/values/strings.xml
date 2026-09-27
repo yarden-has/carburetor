@@ -58,4 +58,5 @@
     <string name="meal_info_related_empty">No previous entries found for this meal</string>
     <string name="meal_info_not_found">Meal entry not found</string>
     <string name="meal_info_back_cd">Navigate back</string>
+    <string name="meal_info_home_cd">Return to history</string>
 </resources>

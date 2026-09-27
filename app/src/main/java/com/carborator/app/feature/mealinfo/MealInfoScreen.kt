@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -68,6 +69,7 @@ import java.time.Instant
 fun MealInfoRoute(
   mealId: String,
   onBack: () -> Unit,
+  onNavigateHome: () -> Unit,
   onNavigateToMeal: (String) -> Unit,
   modifier: Modifier = Modifier,
   viewModel: MealInfoViewModel = viewModel(
@@ -83,6 +85,7 @@ fun MealInfoRoute(
     uiState = uiState,
     onAction = viewModel::handleAction,
     onBack = onBack,
+    onNavigateHome = onNavigateHome,
     onNavigateToMeal = onNavigateToMeal,
     modifier = modifier.fillMaxSize().safeDrawingPadding(),
   )
@@ -94,6 +97,7 @@ fun MealInfoScreen(
   uiState: MealInfoUiState,
   onAction: (MealInfoAction) -> Unit,
   onBack: () -> Unit,
+  onNavigateHome: () -> Unit,
   onNavigateToMeal: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -113,6 +117,14 @@ fun MealInfoScreen(
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = stringResource(R.string.meal_info_back_cd),
+            )
+          }
+        },
+        actions = {
+          IconButton(onClick = onNavigateHome) {
+            Icon(
+              imageVector = Icons.Default.Home,
+              contentDescription = stringResource(R.string.meal_info_home_cd),
             )
           }
         },
@@ -553,6 +565,7 @@ fun MealInfoActivePreview() {
       ),
       onAction = {},
       onBack = {},
+      onNavigateHome = {},
       onNavigateToMeal = {},
     )
   }
@@ -582,6 +595,7 @@ fun MealInfoInactiveDarkPreview() {
       ),
       onAction = {},
       onBack = {},
+      onNavigateHome = {},
       onNavigateToMeal = {},
     )
   }
@@ -612,6 +626,7 @@ fun MealInfoRtlPreview() {
         ),
         onAction = {},
         onBack = {},
+        onNavigateHome = {},
         onNavigateToMeal = {},
       )
     }

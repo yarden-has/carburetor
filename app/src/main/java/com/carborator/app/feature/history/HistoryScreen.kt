@@ -21,8 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,14 +38,22 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -76,8 +87,10 @@ fun HistoryRoute(
   ),
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
   HistoryScreen(
     uiState = uiState,
+    searchQuery = searchQuery,
     onAction = viewModel::handleAction,
     onLogMealClick = onLogMealClick,
     onMealClick = onMealClick,
@@ -88,18 +101,26 @@ fun HistoryRoute(
 @Composable
 fun HistoryScreen(
   uiState: HistoryUiState,
+  searchQuery: String,
   onAction: (HistoryAction) -> Unit,
   onLogMealClick: () -> Unit,
   onMealClick: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  var showNukeDialog by remember { mutableStateOf(false) }
+  val snackbarHostState = remember { SnackbarHostState() }
+  val coroutineScope = rememberCoroutineScope()
+  val context = LocalContext.current
+
   Scaffold(
     modifier = modifier,
+    snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
       HistoryTopSection(
-        searchQuery = (uiState as? HistoryUiState.Success)?.searchQuery.orEmpty(),
+        searchQuery = searchQuery,
         onSearchQueryChange = { onAction(HistoryAction.UpdateSearchQuery(it)) },
         onClearSearch = { onAction(HistoryAction.ClearSearchQuery) },
+        onNukeClick = { showNukeDialog = true },
       )
     },
     floatingActionButton = {
@@ -118,6 +139,35 @@ fun HistoryScreen(
       )
     },
   ) { paddingValues ->
+    if (showNukeDialog) {
+      AlertDialog(
+        onDismissRequest = { showNukeDialog = false },
+        title = { Text(text = stringResource(R.string.clean_database_dialog_title)) },
+        text = { Text(text = stringResource(R.string.clean_database_dialog_message)) },
+        confirmButton = {
+          TextButton(
+            onClick = {
+              showNukeDialog = false
+              onAction(HistoryAction.ClearAllMeals)
+              coroutineScope.launch {
+                snackbarHostState.showSnackbar(
+                  message = context.getString(R.string.clean_database_success)
+                )
+              }
+            },
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+          ) {
+            Text(stringResource(R.string.clean_database_confirm))
+          }
+        },
+        dismissButton = {
+          TextButton(onClick = { showNukeDialog = false }) {
+            Text(stringResource(R.string.clean_database_cancel))
+          }
+        },
+      )
+    }
+
     Box(
       modifier = Modifier
         .fillMaxSize()
@@ -180,6 +230,7 @@ private fun HistoryTopSection(
   searchQuery: String,
   onSearchQueryChange: (String) -> Unit,
   onClearSearch: () -> Unit,
+  onNukeClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -188,12 +239,25 @@ private fun HistoryTopSection(
       .padding(horizontal = 16.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    Text(
-      text = stringResource(R.string.app_name),
-      style = MaterialTheme.typography.headlineMedium,
-      fontWeight = FontWeight.ExtraBold,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(R.string.app_name),
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.ExtraBold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+      IconButton(onClick = onNukeClick) {
+        Icon(
+          imageVector = Icons.Default.Delete,
+          contentDescription = stringResource(R.string.clean_database_dialog_title),
+          tint = MaterialTheme.colorScheme.error,
+        )
+      }
+    }
 
     OutlinedTextField(
       value = searchQuery,
@@ -455,6 +519,7 @@ fun HistoryScreenPreview() {
           ),
         )
       ),
+      searchQuery = "",
       onAction = {},
       onLogMealClick = {},
       onMealClick = {},
@@ -483,6 +548,7 @@ fun HistoryScreenDarkPreview() {
           ),
         )
       ),
+      searchQuery = "",
       onAction = {},
       onLogMealClick = {},
       onMealClick = {},
@@ -512,6 +578,7 @@ fun HistoryScreenRtlPreview() {
             ),
           )
         ),
+        searchQuery = "",
         onAction = {},
         onLogMealClick = {},
         onMealClick = {},
@@ -526,6 +593,7 @@ fun HistoryScreenEmptyPreview() {
   CarburetorTheme {
     HistoryScreen(
       uiState = HistoryUiState.Success(meals = emptyList()),
+      searchQuery = "",
       onAction = {},
       onLogMealClick = {},
       onMealClick = {},
