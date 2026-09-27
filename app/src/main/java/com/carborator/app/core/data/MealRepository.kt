@@ -15,6 +15,9 @@ interface MealRepository {
   /** Searches meals across name, location name, and notes. */
   fun searchMeals(query: String): Flow<List<LoggedMeal>>
 
+  /** Searches meals across name and location name only. */
+  fun searchMealsByNameAndLocation(query: String): Flow<List<LoggedMeal>>
+
   /** Fetches a single meal by ID. */
   suspend fun getMealById(id: String): LoggedMeal?
 
@@ -23,6 +26,12 @@ interface MealRepository {
 
   /** Retrieves past meal names logged at [locationName] matching [query]. */
   fun getPastMealsForLocation(locationName: String, query: String = ""): Flow<List<String>>
+
+  /** Retrieves previous entries at the same location and meal name, excluding [excludeId]. */
+  fun getMatchingPastEntries(locationName: String, mealName: String, excludeId: String): Flow<List<LoggedMeal>>
+
+  /** Updates notes for an existing meal by [id]. */
+  suspend fun updateMealNotes(id: String, notes: String)
 
   /** Persists a new logged meal. */
   suspend fun logMeal(meal: LoggedMeal)

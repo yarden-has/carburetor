@@ -249,7 +249,77 @@ class DefaultMealRepositoryTest {
     val noResults = repository.getPastMealsForLocation("Bistro", query = "burger").first()
     assertTrue(noResults.isEmpty())
   }
+
+  @Test
+  fun searchMealsByNameAndLocation_matchesNameAndLocationOnly() = runTest(testDispatcher) {
+    val now = Instant.now()
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Chipotle", name = "Burrito Bowl", carbsGrams = 45, notes = "Brown rice", timestamp = now))
+    repository.logMeal(LoggedMeal(id = "2", locationName = "Home", name = "Salmon Salad", carbsGrams = 5, notes = "Chipotle mayo dressing", timestamp = now))
+    repository.logMeal(LoggedMeal(id = "3", locationName = "Bakery", name = "Croissant", carbsGrams = 30, notes = "Butter", timestamp = now))
+
+    val chipotleResults = repository.searchMealsByNameAndLocation("chipotle").first()
+    assertEquals(1, chipotleResults.size)
+    assertEquals("1", chipotleResults.first().id)
+
+    val bowlResults = repository.searchMealsByNameAndLocation("bowl").first()
+    assertEquals(1, bowlResults.size)
+    assertEquals("1", bowlResults.first().id)
+  }
+
+  @Test
+  fun searchMealsByNameAndLocation_normalizesQueryDiacriticsAndCase() = runTest(testDispatcher) {
+    val now = Instant.now()
+    repository.logMeal(LoggedMeal(id = "1", locationName = "Café Paris", name = "Crêpe Suzette", carbsGrams = 35, timestamp = now))
+
+    val nameMatch = repository.searchMealsByNameAndLocation("crepe").first()
+    assertEquals(1, nameMatch.size)
+    assertEquals("1", nameMatch.first().id)
+
+    val locationMatch = repository.searchMealsByNameAndLocation("cafe").first()
+    assertEquals(1, locationMatch.size)
+    assertEquals("1", locationMatch.first().id)
+  }
+
+  @Test
+  fun getMatchingPastEntries_matchesNormalizedLocationAndNameAndExcludesCurrentId() = runTest(testDispatcher) {
+    val t1 = Instant.ofEpochMilli(1000L)
+    val t2 = Instant.ofEpochMilli(2000L)
+    val t3 = Instant.ofEpochMilli(3000L)
+
+    repository.logMeal(LoggedMeal(id = "current", locationName = "Café Paris", name = "Crêpe Suzette", carbsGrams = 35, timestamp = t3))
+    repository.logMeal(LoggedMeal(id = "past1", locationName = "Cafe Paris", name = "Crepe Suzette", carbsGrams = 40, timestamp = t2))
+    repository.logMeal(LoggedMeal(id = "past2", locationName = "CAFÉ PARIS", name = "CRÊPE SUZETTE", carbsGrams = 38, timestamp = t1))
+    repository.logMeal(LoggedMeal(id = "other", locationName = "Café Paris", name = "Croissant", carbsGrams = 25, timestamp = t2))
+    repository.logMeal(LoggedMeal(id = "diffLoc", locationName = "Home", name = "Crêpe Suzette", carbsGrams = 30, timestamp = t2))
+
+    val matches = repository.getMatchingPastEntries(
+      locationName = "Café Paris",
+      mealName = "Crêpe Suzette",
+      excludeId = "current",
+    ).first()
+
+    assertEquals(2, matches.size)
+    assertEquals(listOf("past1", "past2"), matches.map { it.id })
+    assertEquals(40, matches[0].carbsGrams)
+    assertEquals(38, matches[1].carbsGrams)
+  }
+
+  @Test
+  fun updateMealNotes_updatesNotesAndNormalizesForSearch() = runTest(testDispatcher) {
+    repository.logMeal(LoggedMeal(id = "m1", locationName = "Diner", name = "Omelette", carbsGrams = 5, notes = "Original note"))
+
+    repository.updateMealNotes(id = "m1", notes = "Ajouté du fromage râpé")
+
+    val updatedMeal = repository.getMealById("m1")
+    assertNotNull(updatedMeal)
+    assertEquals("Ajouté du fromage râpé", updatedMeal?.notes)
+
+    val searchResults = repository.searchMeals("rape").first()
+    assertEquals(1, searchResults.size)
+    assertEquals("m1", searchResults.first().id)
+  }
 }
+
 
 class FakeMealDao : MealDao {
   private val meals = MutableStateFlow<Map<String, MealEntity>>(emptyMap())

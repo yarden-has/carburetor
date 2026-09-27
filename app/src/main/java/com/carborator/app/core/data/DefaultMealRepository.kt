@@ -40,6 +40,13 @@ class DefaultMealRepository(
       .flowOn(dispatcherProvider.io)
   }
 
+  override fun searchMealsByNameAndLocation(query: String): Flow<List<LoggedMeal>> {
+    val normalizedQuery = query.normalizeForSearch()
+    return mealDao.searchMealsByNameAndLocation(normalizedQuery)
+      .map { entities -> entities.map { it.asExternalModel() } }
+      .flowOn(dispatcherProvider.io)
+  }
+
   override suspend fun getMealById(id: String): LoggedMeal? {
     return withContext(dispatcherProvider.io) {
       mealDao.getMealById(id)?.asExternalModel()
@@ -65,6 +72,29 @@ class DefaultMealRepository(
         names.filter { normalizedQuery.isBlank() || it.normalizeForSearch().contains(normalizedQuery) }
       }
       .flowOn(dispatcherProvider.io)
+  }
+
+  override fun getMatchingPastEntries(
+    locationName: String,
+    mealName: String,
+    excludeId: String,
+  ): Flow<List<LoggedMeal>> {
+    val normalizedLocation = locationName.normalizeForSearch()
+    val normalizedName = mealName.normalizeForSearch()
+    return mealDao.getMatchingPastEntries(
+      normalizedLocation = normalizedLocation,
+      normalizedName = normalizedName,
+      excludeId = excludeId,
+    )
+      .map { entities -> entities.map { it.asExternalModel() } }
+      .flowOn(dispatcherProvider.io)
+  }
+
+  override suspend fun updateMealNotes(id: String, notes: String) {
+    withContext(dispatcherProvider.io) {
+      val normalizedNotes = notes.normalizeForSearch()
+      mealDao.updateMealNotes(id = id, notes = notes, normalizedNotes = normalizedNotes)
+    }
   }
 
   override suspend fun logMeal(meal: LoggedMeal) {

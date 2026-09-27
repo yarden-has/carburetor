@@ -92,11 +92,25 @@ private class FakeMealRepository : MealRepository {
 
   override fun searchMeals(query: String): Flow<List<LoggedMeal>> = emptyFlow()
 
+  override fun searchMealsByNameAndLocation(query: String): Flow<List<LoggedMeal>> = emptyFlow()
+
   override suspend fun getMealById(id: String): LoggedMeal? = meals.value.find { it.id == id }
 
   override fun getLocationSuggestions(query: String): Flow<List<MealLocation>> = emptyFlow()
 
   override fun getPastMealsForLocation(locationName: String, query: String): Flow<List<String>> = emptyFlow()
+
+  override fun getMatchingPastEntries(
+    locationName: String,
+    mealName: String,
+    excludeId: String,
+  ): Flow<List<LoggedMeal>> = emptyFlow()
+
+  override suspend fun updateMealNotes(id: String, notes: String) {
+    meals.value = meals.value.map {
+      if (it.id == id) it.copy(notes = notes) else it
+    }
+  }
 
   override suspend fun logMeal(meal: LoggedMeal) {
     meals.value = meals.value + meal
