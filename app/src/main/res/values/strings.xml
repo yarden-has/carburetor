@@ -30,4 +30,32 @@
     <string name="clean_database_cancel">Cancel</string>
     <string name="clean_database_success">All logged meals have been removed.</string>
     <string name="main_logged_meals_count">%1$d meals logged</string>
-</resources>
+
+    <!-- History Screen -->
+    <string name="history_title">History</string>
+    <string name="history_search_hint">Search by meal or location&#8230;</string>
+    <string name="history_search_clear_cd">Clear search</string>
+    <string name="history_active_badge">ACTIVE</string>
+    <string name="history_logged_relative_time">Logged %1$s</string>
+    <string name="history_empty_title">No meals logged yet</string>
+    <string name="history_empty_desc">Tap below to log your first meal and begin tracking postprandial glucose reference points.</string>
+    <string name="history_no_search_results">No meals matching \"%1$s\"</string>
+    <string name="history_log_meal_fab_cd">Log new meal</string>
+    <string name="history_log_meal_button">Log Meal</string>
+    <string name="history_carbs_display">%1$d g</string>
+
+    <!-- Meal Info Screen -->
+    <string name="meal_info_title">Meal Details</string>
+    <string name="meal_info_active_pill">ACTIVE (Logged %1$s)</string>
+    <string name="meal_info_carbs_label">Total Carbohydrates</string>
+    <string name="meal_info_notes_label">Notes &amp; Description</string>
+    <string name="meal_info_notes_hint">Add notes on ingredients, fats, proteins&#8230;</string>
+    <string name="meal_info_save_note">Save Note</string>
+    <string name="meal_info_saving_note">Saving&#8230;</string>
+    <string name="meal_info_note_saved">Note updated</string>
+    <string name="meal_info_notes_finalized">Logged over 12 hours ago • Notes finalized</string>
+    <string name="meal_info_related_title">Other Entries for This Meal</string>
+    <string name="meal_info_related_empty">No previous entries found for this meal</string>
+    <string name="meal_info_not_found">Meal entry not found</string>
+    <string name="meal_info_back_cd">Navigate back</string>
+</resources>
