@@ -1,0 +1,619 @@
+package com.carburetor.app.feature.mealinfo
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.carburetor.app.CarburetorApplication
+import com.carburetor.app.R
+import com.carburetor.app.core.model.LoggedMeal
+import com.carburetor.app.theme.BrandAmber
+import com.carburetor.app.theme.BrandCharcoalDark
+import com.carburetor.app.theme.CarburetorTheme
+import java.time.Instant
+
+@Composable
+fun MealInfoRoute(
+  mealId: String,
+  onBack: () -> Unit,
+  onNavigateToMeal: (String) -> Unit,
+  modifier: Modifier = Modifier,
+  viewModel: MealInfoViewModel = viewModel(
+    key = "MealInfo_$mealId",
+    factory = MealInfoViewModel.provideFactory(
+      mealId = mealId,
+      repository = (LocalContext.current.applicationContext as CarburetorApplication).container.mealRepository
+    )
+  ),
+) {
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  MealInfoScreen(
+    uiState = uiState,
+    onAction = viewModel::handleAction,
+    onBack = onBack,
+    onNavigateToMeal = onNavigateToMeal,
+    modifier = modifier.fillMaxSize().safeDrawingPadding(),
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MealInfoScreen(
+  uiState: MealInfoUiState,
+  onAction: (MealInfoAction) -> Unit,
+  onBack: () -> Unit,
+  onNavigateToMeal: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Scaffold(
+    modifier = modifier,
+    topBar = {
+      TopAppBar(
+        title = {
+          Text(
+            text = stringResource(R.string.meal_info_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+          )
+        },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.meal_info_back_cd),
+            )
+          }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+        ),
+      )
+    },
+  ) { paddingValues ->
+    Box(
+      modifier = Modifier
+        .fillMaxSize()
+        .padding(paddingValues),
+    ) {
+      when (uiState) {
+        MealInfoUiState.Loading -> {
+          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = BrandAmber)
+          }
+        }
+
+        MealInfoUiState.NotFound -> {
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .padding(32.dp),
+            contentAlignment = Alignment.Center,
+          ) {
+            Text(
+              text = stringResource(R.string.meal_info_not_found),
+              style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = TextAlign.Center,
+            )
+          }
+        }
+
+        is MealInfoUiState.Success -> {
+          MealInfoContent(
+            state = uiState,
+            onAction = onAction,
+            onNavigateToMeal = onNavigateToMeal,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun MealInfoContent(
+  state: MealInfoUiState.Success,
+  onAction: (MealInfoAction) -> Unit,
+  onNavigateToMeal: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val scrollState = rememberScrollState()
+
+  Column(
+    modifier = modifier
+      .fillMaxSize()
+      .verticalScroll(scrollState)
+      .padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    // 1. MEAL HERO HEADER
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(
+        text = state.meal.name,
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.ExtraBold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Icon(
+            imageVector = Icons.Default.Place,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = BrandAmber,
+          )
+          Text(
+            text = state.meal.locationName,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        Text(
+          text = "•",
+          color = MaterialTheme.colorScheme.outlineVariant,
+        )
+
+        Text(
+          text = state.formattedTimestamp,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+
+      if (state.isActive) {
+        Surface(
+          shape = RoundedCornerShape(8.dp),
+          color = BrandAmber.copy(alpha = 0.18f),
+          border = BorderStroke(1.dp, BrandAmber.copy(alpha = 0.7f)),
+          modifier = Modifier.padding(top = 4.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.meal_info_active_pill, state.formattedRelativeTime),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = BrandAmber,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+          )
+        }
+      }
+    }
+
+    // 2. TOTAL CARBOHYDRATES HERO CARD
+    OutlinedCard(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(16.dp),
+      colors = CardDefaults.outlinedCardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+      ),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Text(
+          text = stringResource(R.string.meal_info_carbs_label),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Row(
+          verticalAlignment = Alignment.Bottom,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Text(
+            text = "${state.meal.carbsGrams}",
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Black,
+            color = MaterialTheme.colorScheme.primary,
+          )
+          Text(
+            text = stringResource(R.string.log_meal_unit_grams),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 6.dp),
+          )
+        }
+      }
+    }
+
+    // 3. INLINE NOTES / DESCRIPTION SECTION
+    OutlinedCard(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(16.dp),
+      colors = CardDefaults.outlinedCardColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+      ),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(R.string.meal_info_notes_label),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+
+          if (state.isActive && state.isNotesDirty) {
+            Button(
+              onClick = { onAction(MealInfoAction.SaveNotes) },
+              enabled = !state.isSavingNotes,
+              colors = ButtonDefaults.buttonColors(
+                containerColor = BrandAmber,
+                contentColor = BrandCharcoalDark,
+              ),
+              shape = RoundedCornerShape(8.dp),
+            ) {
+              if (state.isSavingNotes) {
+                CircularProgressIndicator(
+                  modifier = Modifier.size(16.dp),
+                  color = BrandCharcoalDark,
+                  strokeWidth = 2.dp,
+                )
+              } else {
+                Text(
+                  text = stringResource(R.string.meal_info_save_note),
+                  fontWeight = FontWeight.Bold,
+                )
+              }
+            }
+          }
+        }
+
+        if (state.isActive) {
+          OutlinedTextField(
+            value = state.notesInput,
+            onValueChange = { onAction(MealInfoAction.UpdateNotes(it)) },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.meal_info_notes_hint)) },
+            minLines = 3,
+            maxLines = 6,
+            shape = RoundedCornerShape(12.dp),
+            textStyle = TextStyle(textDirection = TextDirection.Content),
+            colors = OutlinedTextFieldDefaults.colors(
+              focusedBorderColor = BrandAmber,
+              unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
+          )
+
+          if (state.isNotesDirty) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.End,
+            ) {
+              OutlinedButton(
+                onClick = { onAction(MealInfoAction.DiscardNotes) },
+                shape = RoundedCornerShape(8.dp),
+              ) {
+                Text("Discard")
+              }
+            }
+          }
+        } else {
+          // Read-only historical notes
+          Text(
+            text = state.meal.notes.ifBlank { "No notes recorded for this meal." },
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (state.meal.notes.isNotBlank()) {
+              MaterialTheme.colorScheme.onSurface
+            } else {
+              MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.fillMaxWidth(),
+          )
+
+          Text(
+            text = stringResource(R.string.meal_info_notes_finalized),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.outline,
+          )
+        }
+      }
+    }
+
+    // 4. RELATED ENTRIES SECTION ("Other Entries for This Meal")
+    Column(
+      modifier = Modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.meal_info_related_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+
+      if (state.relatedPastEntries.isEmpty()) {
+        Surface(
+          shape = RoundedCornerShape(12.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(
+            text = stringResource(R.string.meal_info_related_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(16.dp),
+          )
+        }
+      } else {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          state.relatedPastEntries.forEach { otherMeal ->
+            RelatedMealCard(
+              meal = otherMeal,
+              onClick = { onNavigateToMeal(otherMeal.id) },
+            )
+          }
+        }
+      }
+    }
+
+    Spacer(modifier = Modifier.height(24.dp))
+  }
+}
+
+@Composable
+private fun RelatedMealCard(
+  meal: LoggedMeal,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  OutlinedCard(
+    modifier = modifier
+      .fillMaxWidth()
+      .clickable(onClick = onClick),
+    shape = RoundedCornerShape(12.dp),
+    colors = CardDefaults.outlinedCardColors(
+      containerColor = MaterialTheme.colorScheme.surface,
+    ),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(14.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Icon(
+            imageVector = Icons.Default.Place,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = BrandAmber,
+          )
+          Text(
+            text = meal.locationName,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        if (meal.notes.isNotBlank()) {
+          Text(
+            text = meal.notes,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+          )
+        }
+      }
+
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Surface(
+          shape = RoundedCornerShape(6.dp),
+          color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+        ) {
+          Text(
+            text = stringResource(R.string.history_carbs_display, meal.carbsGrams),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+          )
+        }
+
+        Icon(
+          imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+          tint = MaterialTheme.colorScheme.outline,
+        )
+      }
+    }
+  }
+}
+
+@Preview(name = "Meal Info - Active Meal (Light)", showBackground = true)
+@Composable
+fun MealInfoActivePreview() {
+  CarburetorTheme {
+    MealInfoScreen(
+      uiState = MealInfoUiState.Success(
+        meal = LoggedMeal(
+          id = "1",
+          locationName = "Sweetgreen",
+          name = "Grilled Salmon & Quinoa",
+          carbsGrams = 45,
+          notes = "Brown rice base, light olive oil, avocado on the side",
+          timestamp = Instant.now(),
+        ),
+        isActive = true,
+        formattedTimestamp = "Today, 12:45 PM",
+        formattedRelativeTime = "2h ago",
+        notesInput = "Brown rice base, light olive oil, avocado on the side",
+        isNotesDirty = false,
+        isSavingNotes = false,
+        relatedPastEntries = listOf(
+          LoggedMeal(
+            id = "2",
+            locationName = "Sweetgreen",
+            name = "Grilled Salmon & Quinoa",
+            carbsGrams = 48,
+            notes = "With sweet potatoes",
+            timestamp = Instant.now(),
+          ),
+          LoggedMeal(
+            id = "3",
+            locationName = "Sweetgreen",
+            name = "Grilled Salmon & Quinoa",
+            carbsGrams = 45,
+            notes = "",
+            timestamp = Instant.now(),
+          ),
+        ),
+      ),
+      onAction = {},
+      onBack = {},
+      onNavigateToMeal = {},
+    )
+  }
+}
+
+@Preview(name = "Meal Info - Inactive Meal (Dark)", showBackground = true)
+@Composable
+fun MealInfoInactiveDarkPreview() {
+  CarburetorTheme(darkTheme = true) {
+    MealInfoScreen(
+      uiState = MealInfoUiState.Success(
+        meal = LoggedMeal(
+          id = "1",
+          locationName = "Chipotle",
+          name = "Burrito Bowl",
+          carbsGrams = 54,
+          notes = "Brown rice, pinto beans, chicken, guacamole",
+          timestamp = Instant.now(),
+        ),
+        isActive = false,
+        formattedTimestamp = "Sep 15, 2026 • 19:30",
+        formattedRelativeTime = "12d ago",
+        notesInput = "Brown rice, pinto beans, chicken, guacamole",
+        isNotesDirty = false,
+        isSavingNotes = false,
+        relatedPastEntries = emptyList(),
+      ),
+      onAction = {},
+      onBack = {},
+      onNavigateToMeal = {},
+    )
+  }
+}
+
+@Preview(name = "Meal Info - RTL (Hebrew)", showBackground = true, locale = "iw")
+@Composable
+fun MealInfoRtlPreview() {
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CarburetorTheme {
+      MealInfoScreen(
+        uiState = MealInfoUiState.Success(
+          meal = LoggedMeal(
+            id = "1",
+            locationName = "בית",
+            name = "חזה עוף עם אורז",
+            carbsGrams = 42,
+            notes = "חזה עוף צלוי, אורז בסמטי",
+            timestamp = Instant.now(),
+          ),
+          isActive = true,
+          formattedTimestamp = "היום, 12:45",
+          formattedRelativeTime = "לפני שעתיים",
+          notesInput = "חזה עוף צלוי, אורז בסמטי",
+          isNotesDirty = true,
+          isSavingNotes = false,
+          relatedPastEntries = emptyList(),
+        ),
+        onAction = {},
+        onBack = {},
+        onNavigateToMeal = {},
+      )
+    }
+  }
+}
