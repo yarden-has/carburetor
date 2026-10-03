@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="128dp"
-    android:height="128dp"
+    android:width="108dp"
+    android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
@@ -17,130 +17,150 @@
         android:strokeWidth="1.5"
         android:pathData="M 20,4 C 6,4 4,6 4,20 L 4,88 C 4,102 6,104 20,104 L 88,104 C 102,104 104,102 104,88 L 104,20 C 104,6 102,4 88,4 Z" />
 
-    <!-- Option A1 Symmetrical Front-Elevation Engine -->
-    <group android:name="engine_front_group">
+    <!-- Fuel Gauge Logo Group -->
+    <group android:name="fuel_gauge_group">
 
-        <!-- Left Exhaust Header -->
+        <!-- Outer Bezel Ring & Dial Face -->
+        <path
+            android:fillColor="@color/brand_charcoal_dark"
+            android:strokeColor="@color/brand_charcoal_surface"
+            android:strokeWidth="2.2"
+            android:pathData="M 54,22.5 A 31.5,31.5 0 1,1 53.9,22.5 Z" />
+
+        <!-- Inactive / Empty Gauge Arc Track (260 deg sweep, 140 deg to 40 deg) -->
         <path
             android:fillColor="#00000000"
-            android:strokeColor="@color/brand_orange"
-            android:strokeWidth="3.2"
+            android:strokeColor="@color/brand_charcoal_surface"
+            android:strokeWidth="4.2"
             android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M 31,48 C 24,56 24,67 27,76 L 24,78
-                              M 35,50 C 29,58 29,66 31,73
-                              M 39,52 C 34,59 34,65 35,70" />
+            android:pathData="M 36.4,68.8 A 23,23 0 1,1 71.6,68.8" />
 
-        <!-- Right Exhaust Header -->
+        <!-- Active Illuminated Fuel Level Arc (140 deg to ~325 deg) -->
         <path
             android:fillColor="#00000000"
             android:strokeColor="@color/brand_amber"
-            android:strokeWidth="3.2"
+            android:strokeWidth="4.2"
             android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M 77,48 C 84,56 84,67 81,76 L 84,78
-                              M 73,50 C 79,58 79,66 77,73
-                              M 69,52 C 74,59 74,65 73,70" />
+            android:pathData="M 36.4,68.8 A 23,23 0 1,1 72.8,40.8" />
 
-        <!-- Oil Pan / Sump -->
-        <path
-            android:fillColor="@color/engine_slate"
-            android:pathData="M 45,74 L 63,74 L 59,82 L 49,82 Z" />
-
-        <!-- V-Engine Block Casting -->
-        <path
-            android:fillColor="@color/brand_charcoal_surface"
-            android:pathData="M 38,44 L 54,53 L 70,44 L 65,68 L 43,68 Z" />
-
-        <!-- Timing Chain Cover -->
-        <path
-            android:fillColor="@color/brand_amber"
-            android:pathData="M 51,46 L 57,46 L 61,50 L 64,56 L 62,63 L 64,72 L 54,77 L 44,72 L 46,63 L 44,56 L 47,50 Z" />
-
-        <!-- Upper Pulley (Water Pump) -->
-        <path
-            android:fillColor="@color/brand_charcoal"
-            android:pathData="M 54,48.8 C 56.9,48.8 59.2,51.1 59.2,54 C 59.2,56.9 56.9,59.2 54,59.2 C 51.1,59.2 48.8,56.9 48.8,54 C 48.8,51.1 51.1,48.8 54,48.8 Z" />
-        <path
-            android:fillColor="@color/brand_orange_light"
-            android:pathData="M 54,50.6 C 55.9,50.6 57.4,52.1 57.4,54 C 57.4,55.9 55.9,57.4 54,57.4 C 52.1,57.4 50.6,55.9 50.6,54 C 50.6,52.1 52.1,50.6 54,50.6 Z" />
-        <path
-            android:fillColor="@color/engine_white"
-            android:pathData="M 54,52.7 C 54.7,52.7 55.3,53.3 55.3,54 C 55.3,54.7 54.7,55.3 54,55.3 C 53.3,55.3 52.7,54.7 52.7,54 C 52.7,53.3 53.3,52.7 54,52.7 Z" />
-
-        <!-- Lower Pulley (Crankshaft Balancer) -->
-        <path
-            android:fillColor="@color/brand_charcoal"
-            android:pathData="M 54,63.8 C 58,63.8 61.2,67 61.2,71 C 61.2,75 58,78.2 54,78.2 C 50,78.2 46.8,75 46.8,71 C 46.8,67 50,63.8 54,63.8 Z" />
-        <path
-            android:fillColor="@color/brand_orange_light"
-            android:pathData="M 54,65.8 C 56.9,65.8 59.2,68.1 59.2,71 C 59.2,73.9 56.9,76.2 54,76.2 C 51.1,76.2 48.8,73.9 48.8,71 C 48.8,68.1 51.1,65.8 54,65.8 Z" />
-        <path
-            android:fillColor="@color/engine_white"
-            android:pathData="M 54,68.8 C 55.2,68.8 56.2,69.8 56.2,71 C 56.2,72.2 55.2,73.2 54,73.2 C 52.8,73.2 51.8,72.2 51.8,71 C 51.8,69.8 52.8,68.8 54,68.8 Z" />
-
-        <!-- Intake Manifold Valley -->
-        <path
-            android:fillColor="@color/brand_orange"
-            android:pathData="M 46,36 L 62,36 L 67,44 L 54,49 L 41,44 Z" />
-        <path
-            android:fillColor="@color/brand_amber_light"
-            android:pathData="M 52,41.5 C 52,40.7 52.9,40 54,40 C 55.1,40 56,40.7 56,41.5 L 56,43.5 C 56,44.3 55.1,45 54,45 C 52.9,45 52,44.3 52,43.5 Z" />
-
-        <!-- Left Cylinder Head & Valve Cover -->
-        <path
-            android:fillColor="@color/engine_white"
-            android:pathData="M 44,34 L 33,42 L 36,49 L 47,41 Z" />
+        <!-- Reserve / Low Fuel Warning Segment (140 deg to 175 deg) -->
         <path
             android:fillColor="#00000000"
-            android:strokeColor="@color/brand_charcoal"
-            android:strokeWidth="0.9"
+            android:strokeColor="@color/brand_orange"
+            android:strokeWidth="4.2"
             android:strokeLineCap="round"
-            android:pathData="M 41.5,36 L 44.5,42.5
-                              M 38.5,38 L 41.5,44.5
-                              M 35.5,40 L 38.5,46.5" />
-        <path
-            android:fillColor="@color/brand_amber"
-            android:pathData="M 34,36.5 C 35.1,36.5 36,37.4 36,38.5 C 36,39.6 35.1,40.5 34,40.5 C 32.9,40.5 32,39.6 32,38.5 C 32,37.4 32.9,36.5 34,36.5 Z" />
+            android:pathData="M 36.4,68.8 A 23,23 0 0,1 31.1,56.0" />
 
-        <!-- Right Cylinder Head & Valve Cover -->
-        <path
-            android:fillColor="@color/engine_white"
-            android:pathData="M 64,34 L 75,42 L 72,49 L 61,41 Z" />
+        <!-- Radial Hash Tick Marks -->
+        <!-- Empty Tick (140 deg) -->
         <path
             android:fillColor="#00000000"
-            android:strokeColor="@color/brand_charcoal"
-            android:strokeWidth="0.9"
+            android:strokeColor="@color/brand_orange"
+            android:strokeWidth="2.2"
             android:strokeLineCap="round"
-            android:pathData="M 66.5,36 L 63.5,42.5
-                              M 69.5,38 L 66.5,44.5
-                              M 72.5,40 L 69.5,46.5" />
+            android:pathData="M 35.6,69.4 L 32.6,72.0" />
 
-        <!-- Carburetor Air Cleaner (Top Assembly) -->
+        <!-- 1/4 Tick (195 deg) -->
         <path
-            android:fillColor="@color/brand_orange"
-            android:pathData="M 38,26.5 L 70,26.5 L 70,32 C 70,35.5 38,35.5 38,32 Z" />
+            android:fillColor="#00000000"
+            android:strokeColor="@color/engine_slate"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:pathData="M 30.8,47.8 L 27.4,46.9" />
+
+        <!-- 1/2 Tick (270 deg - Top Dead Center) -->
         <path
             android:fillColor="#00000000"
             android:strokeColor="@color/brand_amber_light"
-            android:strokeWidth="1.0"
+            android:strokeWidth="2.4"
             android:strokeLineCap="round"
-            android:pathData="M 42,27 L 42,32.5
-                              M 46,27 L 46,33.5
-                              M 50,27 L 50,34
-                              M 54,27 L 54,34
-                              M 58,27 L 58,34
-                              M 62,27 L 62,33.5
-                              M 66,27 L 66,32.5" />
+            android:pathData="M 54.0,30.5 L 54.0,25.5" />
+
+        <!-- 3/4 Tick (345 deg) -->
         <path
-            android:fillColor="@color/brand_amber"
-            android:pathData="M 54,21.5 C 62.8,21.5 70,23.7 70,26.5 C 70,29.3 62.8,31.5 54,31.5 C 45.2,31.5 38,29.3 38,26.5 C 38,23.7 45.2,21.5 54,21.5 Z" />
+            android:fillColor="#00000000"
+            android:strokeColor="@color/engine_slate"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:pathData="M 77.2,47.8 L 80.6,46.9" />
+
+        <!-- Full Tick (40 deg) -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/brand_amber"
+            android:strokeWidth="2.2"
+            android:strokeLineCap="round"
+            android:pathData="M 72.4,69.4 L 75.4,72.0" />
+
+        <!-- 'E' (Empty) Indicator Glyph -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/brand_orange"
+            android:strokeWidth="1.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M 32,74 L 32,80 L 36,80 M 32,77 L 35,77 M 32,74 L 36,74" />
+
+        <!-- 'F' (Full) Indicator Glyph -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/brand_amber"
+            android:strokeWidth="1.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M 72,74 L 72,80 M 72,74 L 76,74 M 72,77 L 75,77" />
+
+        <!-- Fuel Pump Pictogram in Lower Dial -->
+        <path
+            android:fillColor="@color/engine_slate_dark"
+            android:pathData="M 51.5,63 L 56.5,63 L 56.5,70.5 L 51.5,70.5 Z" />
+
         <path
             android:fillColor="@color/brand_amber_light"
-            android:pathData="M 54,23 C 60.9,23 66.5,24.6 66.5,26.5 C 66.5,28.4 60.9,30 54,30 C 47.1,30 41.5,28.4 41.5,26.5 C 41.5,24.6 47.1,23 54,23 Z" />
+            android:pathData="M 52.7,64.2 L 55.3,64.2 L 55.3,66 L 52.7,66 Z" />
+
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/engine_slate_light"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:pathData="M 56.5,64.8 C 58.5,64.8 59,67 58.2,69 L 57.2,68" />
+
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/engine_slate"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:pathData="M 50.5,70.5 L 57.5,70.5" />
+
+        <!-- High-Precision Tapered Needle (White Body) -->
+        <path
+            android:fillColor="@color/engine_white"
+            android:pathData="M 48.0,58.0 L 50.0,58.8 L 55.3,55.8 L 68.4,45.0 L 67.4,43.5 L 52.7,52.2 L 48.2,56.1 Z" />
+
+        <!-- Luminous Needle Tip (High-Octane Orange) -->
+        <path
+            android:fillColor="@color/brand_orange"
+            android:pathData="M 68.4,45.0 L 74.9,39.4 L 67.4,43.5 Z" />
+
+        <!-- Center Pivot Spindle Hub (Concentric Rings) -->
         <path
             android:fillColor="@color/brand_charcoal"
-            android:pathData="M 54,25 C 55,25 55.8,25.7 55.8,26.5 C 55.8,27.3 55,28 54,28 C 53,28 52.2,27.3 52.2,26.5 C 52.2,25.7 53,25 54,25 Z" />
+            android:pathData="M 54,48 A 6,6 0 1,1 53.9,48 Z" />
+
+        <path
+            android:fillColor="@color/brand_charcoal_surface"
+            android:strokeColor="@color/brand_charcoal"
+            android:strokeWidth="0.8"
+            android:pathData="M 54,49.4 A 4.6,4.6 0 1,1 53.9,49.4 Z" />
+
+        <path
+            android:fillColor="@color/brand_amber"
+            android:pathData="M 54,51.8 A 2.2,2.2 0 1,1 53.9,51.8 Z" />
+
+        <path
+            android:fillColor="@color/engine_white"
+            android:pathData="M 53.4,52.7 A 0.7,0.7 0 1,1 53.3,52.7 Z" />
 
     </group>
 

@@ -37,19 +37,19 @@ The official palette is **High-Octane Amber & Charcoal (Palette 2)**, pairing de
 
 ## 3. App Icon & Vector Assets
 
-The visual identity is based on the **Option A1 Front-Elevation Symmetrical V-Engine** design.
+The visual identity is based on the **High-Octane Fuel Gauge** design.
 
-### Why Front-Elevation Symmetrical (Option A1)?
-* **Zero Perspective Distortion:** Unlike isometric vectors that can appear warped or skewed when flattened to 2D paths, a front view is mathematically symmetrical across the center axis.
-* **Centered Mass & Stability:** Symmetrical mass anchors naturally inside Android's circular, squircle, and rounded-square icon masks.
-* **Instant Mechanical Readability:** The round carburetor air cleaner crowned on top, finned dual valve covers, sweeping dual exhaust headers, and front dual pulleys communicate an automotive engine at a glance, even down to 48dp on a device screen.
+### Why the Fuel Gauge?
+* **Native Circular Alignment:** Dashboard gauges are naturally circular, filling Android's adaptive icon safe zone with zero awkward cropping or empty corners.
+* **T1D Metaphor Integration:** In Type 1 Diabetes, food (carbohydrates) serves as incoming fuel. The fuel gauge elegantly represents energy tracking, active reserves, and meal telemetry without overwhelming users with complex engine components.
+* **Instant Readability at Small Scales:** At 24–48dp, fine engine details become noisy. The fuel gauge uses bold, high-contrast geometry: a luminous amber fuel arc, a combustion orange reserve warning, a precision white/amber needle, radial tick marks, and an unmistakable fuel dispenser icon.
 
 ### Asset Manifest
 
 1. **Adaptive Launcher Foreground**:
    * Location: [`ic_launcher_foreground.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_foreground.xml)
    * Size: 108dp × 108dp
-   * Safe zone: Strictly contained within the central 66–72dp diameter circle (x: 24–84, y: 21–82) to ensure zero clipping across OEM masks.
+   * Safe zone: Strictly contained within the central 66dp diameter circle (bounds: x: 21–87, y: 21–87) for perfect display across all OEM icon shapes.
 
 2. **Adaptive Launcher Background**:
    * Location: [`ic_launcher_background.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_background.xml)
@@ -57,11 +57,11 @@ The visual identity is based on the **Option A1 Front-Elevation Symmetrical V-En
 
 3. **Android 13+ Material You Monochrome Layer**:
    * Location: [`ic_launcher_monochrome.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_monochrome.xml)
-   * Calibrated white silhouette with varying opacities so Android's dynamic system theme tints the engine icon seamlessly.
+   * Calibrated white silhouette with varying opacities so Android's dynamic system theme tints the gauge icon seamlessly.
 
 4. **In-App Vector Logo**:
    * Location: [`ic_carburetor_logo.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_carburetor_logo.xml)
-   * Complete standalone squircle badge for in-app headers, splash screens, or about dialogs.
+   * Complete standalone squircle badge for in-app headers (such as `MainScreenBrandHeader`), splash screens, or about dialogs.
 
 5. **Reference Graphics**:
    * Front-Elevation A1 Icon Graphic: `docs/branding/assets/carburetor_app_icon_front_a1.jpg`

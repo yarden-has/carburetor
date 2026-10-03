@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Carburetor</string>
+    <string name="main_brand_subtitle">Fuel &amp; Glucose Telemetry</string>
+    <string name="main_brand_logo_cd">Carburetor fuel gauge logo</string>
     <string name="log_meal_title">Log Meal</string>
     <string name="log_meal_location_label">Location *</string>
     <string name="log_meal_location_hint">Search or enter location (e.g. Home, Chipotle)</string>
