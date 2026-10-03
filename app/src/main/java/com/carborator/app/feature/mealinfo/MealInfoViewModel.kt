@@ -141,6 +141,34 @@ class MealInfoViewModel(
           }
         }
       }
+
+      is MealInfoAction.UpdatePhoto -> {
+        if (!currentState.isActive) return
+        viewModelScope.launch(dispatcherProvider.main) {
+          withContext(dispatcherProvider.io) {
+            mealRepository.updateMealPhoto(currentState.meal.id, action.newPhotoUri)
+          }
+          val updatedMeal = currentState.meal.copy(photoUri = action.newPhotoUri)
+          loadedMeal = updatedMeal
+          _uiState.update {
+            currentState.copy(meal = updatedMeal)
+          }
+        }
+      }
+
+      is MealInfoAction.RemovePhoto -> {
+        if (!currentState.isActive) return
+        viewModelScope.launch(dispatcherProvider.main) {
+          withContext(dispatcherProvider.io) {
+            mealRepository.updateMealPhoto(currentState.meal.id, null)
+          }
+          val updatedMeal = currentState.meal.copy(photoUri = null)
+          loadedMeal = updatedMeal
+          _uiState.update {
+            currentState.copy(meal = updatedMeal)
+          }
+        }
+      }
     }
   }
 
