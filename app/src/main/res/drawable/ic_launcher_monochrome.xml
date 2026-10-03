@@ -84,25 +84,7 @@
             android:strokeLineCap="round"
             android:pathData="M 72.4,69.4 L 75.4,72.0" />
 
-        <!-- 'E' (Empty) Indicator Glyph -->
-        <path
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeAlpha="0.75"
-            android:strokeWidth="1.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M 32,74 L 32,80 L 36,80 M 32,77 L 35,77 M 32,74 L 36,74" />
 
-        <!-- 'F' (Full) Indicator Glyph -->
-        <path
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeAlpha="0.75"
-            android:strokeWidth="1.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M 72,74 L 72,80 M 72,74 L 76,74 M 72,77 L 75,77" />
 
         <!-- Fuel Pump Pictogram -->
         <path
