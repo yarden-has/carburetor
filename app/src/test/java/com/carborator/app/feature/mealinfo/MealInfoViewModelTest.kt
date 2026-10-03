@@ -246,5 +246,67 @@ class MealInfoViewModelTest {
 
     collectJob.cancel()
   }
+
+  @Test
+  fun handleAction_deleteMeal_deletesFromRepositoryAndInvokesOnSuccess() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "meal-to-delete",
+      locationName = "Sweetgreen",
+      name = "Kale Caesar",
+      carbsGrams = 28,
+      notes = "No onions",
+      timestamp = fixedNow.minus(Duration.ofHours(2)),
+    )
+    repository.logMeal(meal)
+
+    val viewModel = MealInfoViewModel(
+      mealId = "meal-to-delete",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    assertTrue(viewModel.uiState.value is MealInfoUiState.Success)
+
+    var successCallbackInvoked = false
+    viewModel.handleAction(MealInfoAction.DeleteMeal(onSuccess = { successCallbackInvoked = true }))
+    advanceUntilIdle()
+
+    assertTrue("onSuccess callback should be invoked", successCallbackInvoked)
+    val deletedMeal = repository.getMealById("meal-to-delete")
+    org.junit.Assert.assertNull("Meal should be deleted from repository", deletedMeal)
+
+    collectJob.cancel()
+  }
+
+  @Test
+  fun handleAction_deleteMeal_whenNotFound_doesNotInvokeOnSuccess() = runTest(testDispatcher) {
+    val viewModel = MealInfoViewModel(
+      mealId = "non-existent",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    assertEquals(MealInfoUiState.NotFound, viewModel.uiState.value)
+
+    var successCallbackInvoked = false
+    viewModel.handleAction(MealInfoAction.DeleteMeal(onSuccess = { successCallbackInvoked = true }))
+    advanceUntilIdle()
+
+    assertFalse("onSuccess callback should not be invoked when not found", successCallbackInvoked)
+
+    collectJob.cancel()
+  }
 }
 

@@ -141,6 +141,15 @@ class MealInfoViewModel(
           }
         }
       }
+
+      is MealInfoAction.DeleteMeal -> {
+        viewModelScope.launch(dispatcherProvider.main) {
+          withContext(dispatcherProvider.io) {
+            mealRepository.deleteMeal(currentState.meal.id)
+          }
+          action.onSuccess()
+        }
+      }
     }
   }
 

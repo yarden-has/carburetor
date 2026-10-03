@@ -20,8 +20,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -37,11 +39,15 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -72,6 +78,7 @@ fun MealInfoRoute(
   onNavigateHome: () -> Unit,
   onNavigateToMeal: (String) -> Unit,
   modifier: Modifier = Modifier,
+  onMealDeleted: () -> Unit = onBack,
   viewModel: MealInfoViewModel = viewModel(
     key = "MealInfo_$mealId",
     factory = MealInfoViewModel.provideFactory(
@@ -87,6 +94,7 @@ fun MealInfoRoute(
     onBack = onBack,
     onNavigateHome = onNavigateHome,
     onNavigateToMeal = onNavigateToMeal,
+    onMealDeleted = onMealDeleted,
     modifier = modifier.fillMaxSize().safeDrawingPadding(),
   )
 }
@@ -100,7 +108,10 @@ fun MealInfoScreen(
   onNavigateHome: () -> Unit,
   onNavigateToMeal: (String) -> Unit,
   modifier: Modifier = Modifier,
+  onMealDeleted: () -> Unit = onBack,
 ) {
+  var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
   Scaffold(
     modifier = modifier,
     topBar = {
@@ -121,6 +132,15 @@ fun MealInfoScreen(
           }
         },
         actions = {
+          if (uiState is MealInfoUiState.Success) {
+            IconButton(onClick = { showDeleteDialog = true }) {
+              Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = stringResource(R.string.meal_info_delete_cd),
+                tint = MaterialTheme.colorScheme.error,
+              )
+            }
+          }
           IconButton(onClick = onNavigateHome) {
             Icon(
               imageVector = Icons.Default.Home,
@@ -171,6 +191,48 @@ fun MealInfoScreen(
         }
       }
     }
+  }
+
+  if (showDeleteDialog) {
+    AlertDialog(
+      onDismissRequest = { showDeleteDialog = false },
+      title = {
+        Text(
+          text = stringResource(R.string.meal_info_delete_dialog_title),
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.Bold,
+        )
+      },
+      text = {
+        Text(
+          text = stringResource(R.string.meal_info_delete_dialog_message),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+      },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showDeleteDialog = false
+            onAction(MealInfoAction.DeleteMeal(onSuccess = onMealDeleted))
+          },
+          colors = ButtonDefaults.textButtonColors(
+            contentColor = MaterialTheme.colorScheme.error,
+          ),
+        ) {
+          Text(
+            text = stringResource(R.string.meal_info_delete_confirm),
+            fontWeight = FontWeight.Bold,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = { showDeleteDialog = false }
+        ) {
+          Text(text = stringResource(R.string.meal_info_delete_cancel))
+        }
+      },
+    )
   }
 }
 

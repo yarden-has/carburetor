@@ -40,6 +40,7 @@ fun MainNavigation() {
               }
             },
             onNavigateToMeal = { otherMealId -> backStack.add(MealInfo(otherMealId)) },
+            onMealDeleted = { backStack.removeLastOrNull() },
           )
         }
         entry<LogMeal> {
