@@ -114,6 +114,73 @@ class LogMealViewModel(
         _uiState.update { it.copy(isDatePickerVisible = action.visible) }
       }
 
+      is LogMealAction.ToggleExtendedBolus -> {
+        _uiState.update { it.copy(isExtendedBolusEnabled = !it.isExtendedBolusEnabled) }
+      }
+
+      is LogMealAction.UpdateNowPercentage -> {
+        val normalized = normalizeDigits(action.input)
+        val parsed = LogMealUiState.parsePercentage(normalized)
+        val updatedExt = if (parsed != null && parsed in 0..100) {
+          (100 - parsed).toString()
+        } else {
+          _uiState.value.extendedPercentageInput
+        }
+        _uiState.update {
+          it.copy(
+            nowPercentageInput = normalized,
+            extendedPercentageInput = updatedExt,
+          )
+        }
+      }
+
+      is LogMealAction.UpdateExtendedPercentage -> {
+        val normalized = normalizeDigits(action.input)
+        val parsed = LogMealUiState.parsePercentage(normalized)
+        val updatedNow = if (parsed != null && parsed in 0..100) {
+          (100 - parsed).toString()
+        } else {
+          _uiState.value.nowPercentageInput
+        }
+        _uiState.update {
+          it.copy(
+            nowPercentageInput = updatedNow,
+            extendedPercentageInput = normalized,
+          )
+        }
+      }
+
+      is LogMealAction.AdjustNowPercentage -> {
+        _uiState.update { state ->
+          val currentNow = state.parsedNowPercentage ?: 50
+          val newNow = (currentNow + action.delta).coerceIn(0, 100)
+          val newExt = 100 - newNow
+          state.copy(
+            nowPercentageInput = newNow.toString(),
+            extendedPercentageInput = newExt.toString(),
+          )
+        }
+      }
+
+      is LogMealAction.AdjustExtendedPercentage -> {
+        _uiState.update { state ->
+          val currentExt = state.parsedExtendedPercentage ?: 50
+          val newExt = (currentExt + action.delta).coerceIn(0, 100)
+          val newNow = 100 - newExt
+          state.copy(
+            nowPercentageInput = newNow.toString(),
+            extendedPercentageInput = newExt.toString(),
+          )
+        }
+      }
+
+      is LogMealAction.AdjustDuration -> {
+        _uiState.update { state ->
+          val newDuration = (state.durationMinutes + action.deltaMinutes).coerceIn(30, 360)
+          state.copy(durationMinutes = newDuration)
+        }
+      }
+
       is LogMealAction.DismissDropdowns -> {
         _uiState.update { it.copy(isLocationDropdownExpanded = false, isMealNameDropdownExpanded = false) }
       }
@@ -139,6 +206,16 @@ class LogMealViewModel(
             locationSearchJob?.cancel()
             pastMealsJob?.cancel()
 
+            val bolus = if (state.isExtendedBolusEnabled && state.isValidExtendedBolus) {
+              com.carburetor.app.core.model.ExtendedBolus(
+                nowPercentage = state.parsedNowPercentage!!,
+                extendedPercentage = state.parsedExtendedPercentage!!,
+                durationMinutes = state.durationMinutes,
+              )
+            } else {
+              null
+            }
+
             val meal = LoggedMeal(
               id = UUID.randomUUID().toString(),
               locationName = state.locationQuery.trim(),
@@ -146,6 +223,7 @@ class LogMealViewModel(
               carbsGrams = carbs,
               notes = state.notes.trim(),
               timestamp = state.timestamp,
+              extendedBolus = bolus,
             )
             mealRepository.logMeal(meal)
 
@@ -156,6 +234,7 @@ class LogMealViewModel(
           }
         }
       }
+
     }
   }
 

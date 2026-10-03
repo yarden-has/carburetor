@@ -19,6 +19,10 @@ data class LogMealUiState(
   val isDatePickerVisible: Boolean = false,
   val isSaving: Boolean = false,
   val errorMessage: String? = null,
+  val isExtendedBolusEnabled: Boolean = false,
+  val nowPercentageInput: String = "60",
+  val extendedPercentageInput: String = "40",
+  val durationMinutes: Int = 120,
 ) {
   val parsedCarbsGrams: Int?
     get() {
@@ -42,6 +46,48 @@ data class LogMealUiState(
   val isValidCarbs: Boolean
     get() = parsedCarbsGrams?.let { it in 1..999 } ?: false
 
+  val parsedNowPercentage: Int?
+    get() = parsePercentage(nowPercentageInput)
+
+  val parsedExtendedPercentage: Int?
+    get() = parsePercentage(extendedPercentageInput)
+
+  val isValidExtendedBolus: Boolean
+    get() {
+      if (!isExtendedBolusEnabled) return true
+      val now = parsedNowPercentage ?: return false
+      val ext = parsedExtendedPercentage ?: return false
+      return now in 0..100 &&
+        ext in 0..100 &&
+        now + ext == 100 &&
+        durationMinutes in 30..360 &&
+        durationMinutes % 30 == 0
+    }
+
   val canSubmit: Boolean
-    get() = locationQuery.isNotBlank() && mealName.isNotBlank() && isValidCarbs && !isSaving
+    get() = locationQuery.isNotBlank() &&
+      mealName.isNotBlank() &&
+      isValidCarbs &&
+      isValidExtendedBolus &&
+      !isSaving
+
+  companion object {
+    fun parsePercentage(input: String): Int? {
+      if (input.isBlank()) return null
+      val normalized = buildString {
+        for (char in input.trim()) {
+          val digitValue = Character.getNumericValue(char)
+          if (digitValue in 0..9) {
+            append(digitValue)
+          } else if (char.isWhitespace()) {
+            continue
+          } else {
+            return null
+          }
+        }
+      }
+      return normalized.toIntOrNull()
+    }
+  }
 }
+

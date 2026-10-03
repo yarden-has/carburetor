@@ -228,4 +228,43 @@ class HistoryViewModelTest {
 
     collectJob.cancel()
   }
+
+  @Test
+  fun meals_withExtendedBolus_emittedWithExtendedBolus() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "ext-1",
+      locationName = "Pizzeria",
+      name = "Pepperoni Pizza",
+      carbsGrams = 60,
+      timestamp = fixedNow,
+      extendedBolus = com.carburetor.app.core.model.ExtendedBolus(
+        nowPercentage = 50,
+        extendedPercentage = 50,
+        durationMinutes = 180,
+      ),
+    )
+    repository.logMeal(meal)
+
+    val viewModel = HistoryViewModel(
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value as HistoryUiState.Success
+    assertEquals(1, state.meals.size)
+    val item = state.meals.first()
+    org.junit.Assert.assertNotNull(item.meal.extendedBolus)
+    assertEquals(50, item.meal.extendedBolus?.nowPercentage)
+    assertEquals(50, item.meal.extendedBolus?.extendedPercentage)
+    assertEquals(180, item.meal.extendedBolus?.durationMinutes)
+
+    collectJob.cancel()
+  }
 }
+

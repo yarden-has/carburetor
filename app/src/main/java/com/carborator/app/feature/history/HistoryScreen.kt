@@ -110,7 +110,7 @@ fun HistoryScreen(
   var showNukeDialog by remember { mutableStateOf(false) }
   val snackbarHostState = remember { SnackbarHostState() }
   val coroutineScope = rememberCoroutineScope()
-  val cleanDatabaseSuccessMessage = stringResource(R.string.clean_database_success)
+  val cleanSuccessMessage = stringResource(R.string.clean_database_success)
 
   Scaffold(
     modifier = modifier,
@@ -151,10 +151,11 @@ fun HistoryScreen(
               onAction(HistoryAction.ClearAllMeals)
               coroutineScope.launch {
                 snackbarHostState.showSnackbar(
-                  message = cleanDatabaseSuccessMessage
+                  message = cleanSuccessMessage
                 )
               }
             },
+
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
           ) {
             Text(stringResource(R.string.clean_database_confirm))
@@ -390,9 +391,40 @@ fun MealHistoryCard(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
+
+          if (item.meal.extendedBolus != null) {
+            val bolus = item.meal.extendedBolus
+            val hours = bolus.durationMinutes / 60
+            val minutes = bolus.durationMinutes % 60
+            val durationText = if (minutes == 0) {
+              stringResource(R.string.history_extended_bolus_duration_hours, hours)
+            } else {
+              stringResource(R.string.history_extended_bolus_duration_hours_mins, hours, minutes)
+            }
+            Surface(
+              shape = RoundedCornerShape(6.dp),
+              color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
+              modifier = Modifier.padding(top = 4.dp),
+            ) {
+              Text(
+                text = stringResource(
+                  R.string.history_extended_bolus_badge,
+                  bolus.nowPercentage,
+                  bolus.extendedPercentage,
+                  durationText,
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+              )
+            }
+          }
         }
 
         Spacer(modifier = Modifier.width(12.dp))
+
 
         // Carbs Badge
         Surface(
@@ -512,11 +544,17 @@ fun HistoryScreenPreview() {
               name = "Chicken Shawarma Plate",
               carbsGrams = 58,
               timestamp = Instant.now(),
+              extendedBolus = com.carburetor.app.core.model.ExtendedBolus(
+                nowPercentage = 60,
+                extendedPercentage = 40,
+                durationMinutes = 120,
+              ),
             ),
             isActive = false,
             formattedTime = "Yesterday, 20:15",
             formattedRelativeTime = "yesterday",
           ),
+
         )
       ),
       searchQuery = "",

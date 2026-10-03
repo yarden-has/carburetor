@@ -295,8 +295,63 @@ private fun MealInfoContent(
       }
     }
 
+    // EXTENDED BOLUS CARD (IF PRESENT)
+    if (state.meal.extendedBolus != null) {
+      val bolus = state.meal.extendedBolus
+      val hours = bolus.durationMinutes / 60
+      val minutes = bolus.durationMinutes % 60
+      val durationFormatted = stringResource(R.string.log_meal_extended_bolus_duration_format, hours, minutes)
+
+      OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(
+          containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(20.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.meal_info_extended_bolus_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+
+          Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Text(
+              text = stringResource(R.string.meal_info_extended_bolus_now, bolus.nowPercentage),
+              style = MaterialTheme.typography.bodyLarge,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = stringResource(R.string.meal_info_extended_bolus_extended, bolus.extendedPercentage),
+              style = MaterialTheme.typography.bodyLarge,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = stringResource(R.string.meal_info_extended_bolus_duration, durationFormatted),
+              style = MaterialTheme.typography.bodyLarge,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+        }
+      }
+    }
+
     // 3. INLINE NOTES / DESCRIPTION SECTION
     OutlinedCard(
+
       modifier = Modifier.fillMaxWidth(),
       shape = RoundedCornerShape(16.dp),
       colors = CardDefaults.outlinedCardColors(
@@ -584,8 +639,14 @@ fun MealInfoInactiveDarkPreview() {
           carbsGrams = 54,
           notes = "Brown rice, pinto beans, chicken, guacamole",
           timestamp = Instant.now(),
+          extendedBolus = com.carburetor.app.core.model.ExtendedBolus(
+            nowPercentage = 60,
+            extendedPercentage = 40,
+            durationMinutes = 120,
+          ),
         ),
         isActive = false,
+
         formattedTimestamp = "Sep 15, 2026 • 19:30",
         formattedRelativeTime = "12d ago",
         notesInput = "Brown rice, pinto beans, chicken, guacamole",

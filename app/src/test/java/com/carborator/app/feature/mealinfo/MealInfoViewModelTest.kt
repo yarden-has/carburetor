@@ -209,4 +209,42 @@ class MealInfoViewModelTest {
 
     collectJob.cancel()
   }
+
+  @Test
+  fun loadMeal_withExtendedBolus_emitsSuccessWithExtendedBolus() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "ext-info",
+      locationName = "Chipotle",
+      name = "Burrito Bowl",
+      carbsGrams = 55,
+      timestamp = fixedNow.minus(Duration.ofHours(1)),
+      extendedBolus = com.carburetor.app.core.model.ExtendedBolus(
+        nowPercentage = 70,
+        extendedPercentage = 30,
+        durationMinutes = 90,
+      ),
+    )
+    repository.logMeal(meal)
+
+    val viewModel = MealInfoViewModel(
+      mealId = "ext-info",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value as MealInfoUiState.Success
+    org.junit.Assert.assertNotNull(state.meal.extendedBolus)
+    assertEquals(70, state.meal.extendedBolus?.nowPercentage)
+    assertEquals(30, state.meal.extendedBolus?.extendedPercentage)
+    assertEquals(90, state.meal.extendedBolus?.durationMinutes)
+
+    collectJob.cancel()
+  }
 }
+
