@@ -1,4 +1,4 @@
-package com.carborator.app.core.storage
+package com.carburetor.app.core.storage
 
 import android.content.Context
 import android.net.Uri

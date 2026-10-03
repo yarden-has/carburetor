@@ -401,6 +401,13 @@ class FakeMealDao : MealDao {
     meals.value = current
   }
 
+  override suspend fun updateMealPhoto(id: String, photoUri: String?) {
+    val existing = meals.value[id] ?: return
+    val current = meals.value.toMutableMap()
+    current[id] = existing.copy(photoUri = photoUri)
+    meals.value = current
+  }
+
 
   override fun getAllLocationAggregates(): Flow<List<LocationAggregate>> {
     return meals.map { map ->

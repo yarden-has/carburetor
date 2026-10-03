@@ -1,4 +1,4 @@
-package com.carborator.app.core.storage
+package com.carburetor.app.core.storage
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

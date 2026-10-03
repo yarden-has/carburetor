@@ -72,4 +72,50 @@ class MealMappersTest {
     assertEquals(7, location.visitCount)
     assertEquals(Instant.ofEpochMilli(epochMillis), location.lastVisited)
   }
+
+  @Test
+  fun mealEntity_asExternalModel_mapsPhotoUri() {
+    val entityWithPhoto = MealEntity(
+      id = "m1",
+      locationName = "Test",
+      name = "Meal",
+      carbsGrams = 20,
+      timestampEpochMillis = 1000L,
+      photoUri = "content://com.carburetor.app/meal_1.jpg",
+    )
+    val model = entityWithPhoto.asExternalModel()
+    assertEquals("content://com.carburetor.app/meal_1.jpg", model.photoUri)
+
+    val entityWithoutPhoto = MealEntity(
+      id = "m2",
+      locationName = "Test",
+      name = "Meal",
+      carbsGrams = 20,
+      timestampEpochMillis = 1000L,
+      photoUri = null,
+    )
+    assertEquals(null, entityWithoutPhoto.asExternalModel().photoUri)
+  }
+
+  @Test
+  fun loggedMeal_asEntity_mapsPhotoUri() {
+    val modelWithPhoto = LoggedMeal(
+      id = "m1",
+      locationName = "Test",
+      name = "Meal",
+      carbsGrams = 20,
+      photoUri = "content://com.carburetor.app/meal_1.jpg",
+    )
+    val entity = modelWithPhoto.asEntity()
+    assertEquals("content://com.carburetor.app/meal_1.jpg", entity.photoUri)
+
+    val modelWithoutPhoto = LoggedMeal(
+      id = "m2",
+      locationName = "Test",
+      name = "Meal",
+      carbsGrams = 20,
+      photoUri = null,
+    )
+    assertEquals(null, modelWithoutPhoto.asEntity().photoUri)
+  }
 }

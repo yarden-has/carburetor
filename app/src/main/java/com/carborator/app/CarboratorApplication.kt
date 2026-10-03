@@ -17,7 +17,9 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
       application,
       CarburetorDatabase::class.java,
       "carburetor.db"
-    ).build()
+    )
+      .addMigrations(CarburetorDatabase.MIGRATION_1_2)
+      .build()
   }
 
   override val mealRepository: MealRepository by lazy {

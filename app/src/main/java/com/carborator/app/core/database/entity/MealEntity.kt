@@ -41,4 +41,7 @@ data class MealEntity(
 
   @ColumnInfo(name = "normalized_notes")
   val normalizedNotes: String = "",
+
+  @ColumnInfo(name = "photo_uri")
+  val photoUri: String? = null,
 )

@@ -15,6 +15,7 @@ fun MealEntity.asExternalModel(): LoggedMeal {
     carbsGrams = carbsGrams,
     notes = notes,
     timestamp = Instant.ofEpochMilli(timestampEpochMillis),
+    photoUri = photoUri,
   )
 }
 
@@ -29,6 +30,7 @@ fun LoggedMeal.asEntity(): MealEntity {
     normalizedLocationName = locationName.normalizeForStorage(),
     normalizedName = name.normalizeForStorage(),
     normalizedNotes = notes.normalizeForStorage(),
+    photoUri = photoUri,
   )
 }
 
