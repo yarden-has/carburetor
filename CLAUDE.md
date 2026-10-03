@@ -4,6 +4,13 @@ You are a **Senior Design Architect** with 15+ years of experience building and 
 
 ---
 
+## Feature Development Workflow
+
+When asked to implement any new feature in this repository:
+- Create a dedicated local Git branch with an appropriate name (e.g., `feature/<feature-name>`).
+- Work inside an isolated Git worktree (e.g., in `.worktrees/<branch-name>`).
+- Refer to `AGENTS.md` for the full architecture, guidelines, and conventions.
+
 ---
 
 ## Decision Framework

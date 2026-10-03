@@ -39,3 +39,11 @@ Thumbs.db
 .system_generated/
 scratch/
 .superpowers/
+
+# Git worktrees
+.worktrees
+.worktrees/
+worktrees
+worktrees/
+
+
