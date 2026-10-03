@@ -16,5 +16,6 @@ data class LoggedMeal(
   val notes: String = "",
   val timestamp: Instant = Instant.now(),
   val extendedBolus: ExtendedBolus? = null,
+  val photoUri: String? = null,
 )
 

@@ -362,6 +362,28 @@ class LogMealViewModelTest {
   }
 
   @Test
+  fun setPhotoUri_updatesState() {
+    viewModel.handleAction(LogMealAction.SetPhotoUri("content://meal_photo.jpg"))
+    assertEquals("content://meal_photo.jpg", viewModel.uiState.value.photoUri)
+  }
+
+  @Test
+  fun removePhoto_clearsState() {
+    viewModel.handleAction(LogMealAction.SetPhotoUri("content://meal_photo.jpg"))
+    viewModel.handleAction(LogMealAction.RemovePhoto)
+    assertNull(viewModel.uiState.value.photoUri)
+  }
+
+  @Test
+  fun canSubmit_isTrueWithoutPhotoWhenRequiredFieldsPresent() {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("45"))
+    assertNull(viewModel.uiState.value.photoUri)
+    assertTrue(viewModel.uiState.value.canSubmit)
+  }
+
+  @Test
   fun saveMeal_withExtendedBolus_persistsExtendedBolusInMeal() = runTest(testDispatcher) {
     viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
     viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
@@ -386,6 +408,23 @@ class LogMealViewModelTest {
   }
 
   @Test
+  fun saveMeal_persistsPhotoUriWhenPresent() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("45"))
+    viewModel.handleAction(LogMealAction.SetPhotoUri("content://meal_photo.jpg"))
+
+    var saved = false
+    viewModel.handleAction(LogMealAction.SaveMeal(onSuccess = { saved = true }))
+    advanceUntilIdle()
+
+    assertTrue(saved)
+    val meals = repository.getAllMeals().first()
+    assertEquals(1, meals.size)
+    assertEquals("content://meal_photo.jpg", meals[0].photoUri)
+  }
+
+  @Test
   fun saveMeal_withoutExtendedBolus_savesMealWithNullExtendedBolus() = runTest(testDispatcher) {
     viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
     viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
@@ -399,6 +438,14 @@ class LogMealViewModelTest {
     val meals = repository.getAllMeals().first()
     assertEquals(1, meals.size)
     assertNull(meals.first().extendedBolus)
+  }
+
+  @Test
+  fun reset_clearsPhotoUri() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.SetPhotoUri("content://meal_photo.jpg"))
+    assertEquals("content://meal_photo.jpg", viewModel.uiState.value.photoUri)
+    viewModel.handleAction(LogMealAction.Reset)
+    assertNull(viewModel.uiState.value.photoUri)
   }
 }
 

@@ -50,5 +50,8 @@ data class MealEntity(
 
   @ColumnInfo(name = "duration_minutes")
   val durationMinutes: Int? = null,
+
+  @ColumnInfo(name = "photo_uri")
+  val photoUri: String? = null,
 )
 

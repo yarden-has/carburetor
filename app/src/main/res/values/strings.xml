@@ -89,5 +89,15 @@
     <string name="meal_info_extended_bolus_now">⚡ Immediate (Now): %1$d%%</string>
     <string name="meal_info_extended_bolus_extended">⏳ Extended: %1$d%%</string>
     <string name="meal_info_extended_bolus_duration">⏱ Duration: %1$s</string>
+
+    <!-- Meal Photo -->
+    <string name="log_meal_photo_label">Meal Photo (Optional)</string>
+    <string name="log_meal_photo_add">Add Photo</string>
+    <string name="log_meal_photo_retake">Retake</string>
+    <string name="log_meal_photo_remove">Remove</string>
+    <string name="log_meal_photo_cd">Meal photo preview</string>
+    <string name="meal_info_photo_title">Meal Photo</string>
+    <string name="meal_info_photo_add">Add Photo</string>
+    <string name="meal_info_photo_retake">Retake Photo</string>
+    <string name="meal_info_photo_remove">Remove Photo</string>
 </resources>
-

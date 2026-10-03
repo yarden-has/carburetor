@@ -7,6 +7,7 @@ import com.carburetor.app.core.data.DefaultMealRepository
 import com.carburetor.app.core.data.MealRepository
 import com.carburetor.app.core.database.CarburetorDatabase
 import com.carburetor.app.core.database.MIGRATION_1_2
+import com.carburetor.app.core.database.MIGRATION_2_3
 
 interface AppContainer {
   val mealRepository: MealRepository
@@ -19,15 +20,16 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
       CarburetorDatabase::class.java,
       "carburetor.db"
     )
-    .addMigrations(MIGRATION_1_2)
-    .build()
+      .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+      .build()
   }
 
-
   override val mealRepository: MealRepository by lazy {
+    val photoStorage = com.carburetor.app.core.storage.MealPhotoStorage(application)
     DefaultMealRepository(
       mealDao = database.mealDao(),
-      dispatcherProvider = DefaultDispatcherProvider()
+      dispatcherProvider = DefaultDispatcherProvider(),
+      onPhotoDeleted = { uri -> photoStorage.deletePhoto(uri) },
     )
   }
 }

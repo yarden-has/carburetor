@@ -26,6 +26,7 @@ fun MealEntity.asExternalModel(): LoggedMeal {
     notes = notes,
     timestamp = Instant.ofEpochMilli(timestampEpochMillis),
     extendedBolus = bolus,
+    photoUri = photoUri,
   )
 }
 
@@ -43,6 +44,7 @@ fun LoggedMeal.asEntity(): MealEntity {
     nowPercentage = extendedBolus?.nowPercentage,
     extendedPercentage = extendedBolus?.extendedPercentage,
     durationMinutes = extendedBolus?.durationMinutes,
+    photoUri = photoUri,
   )
 }
 

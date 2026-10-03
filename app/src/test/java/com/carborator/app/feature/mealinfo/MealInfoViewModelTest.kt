@@ -246,5 +246,132 @@ class MealInfoViewModelTest {
 
     collectJob.cancel()
   }
+
+  @Test
+  fun updatePhoto_whenMealIsActive_persistsToRepository() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "m_active",
+      locationName = "Chipotle",
+      name = "Bowl",
+      carbsGrams = 45,
+      timestamp = fixedNow.minus(Duration.ofHours(1)),
+    )
+    repository.logMeal(meal)
+
+    val viewModel = MealInfoViewModel(
+      mealId = "m_active",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    viewModel.handleAction(MealInfoAction.UpdatePhoto("content://new_photo.jpg"))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value as MealInfoUiState.Success
+    assertEquals("content://new_photo.jpg", state.meal.photoUri)
+    assertEquals("content://new_photo.jpg", repository.getMealById("m_active")?.photoUri)
+    collectJob.cancel()
+  }
+
+  @Test
+  fun updatePhoto_whenMealIsInactive_doesNotUpdate() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "m_inactive",
+      locationName = "Chipotle",
+      name = "Bowl",
+      carbsGrams = 45,
+      timestamp = fixedNow.minus(Duration.ofHours(24)),
+      photoUri = "content://orig.jpg",
+    )
+    repository.logMeal(meal)
+
+    val viewModel = MealInfoViewModel(
+      mealId = "m_inactive",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    viewModel.handleAction(MealInfoAction.UpdatePhoto("content://attempted.jpg"))
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value as MealInfoUiState.Success
+    assertEquals("content://orig.jpg", state.meal.photoUri)
+    assertEquals("content://orig.jpg", repository.getMealById("m_inactive")?.photoUri)
+    collectJob.cancel()
+  }
+
+  @Test
+  fun removePhoto_whenMealIsActive_clearsPhoto() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "m_active_remove",
+      locationName = "Chipotle",
+      name = "Bowl",
+      carbsGrams = 45,
+      timestamp = fixedNow.minus(Duration.ofHours(1)),
+      photoUri = "content://photo.jpg",
+    )
+    repository.logMeal(meal)
+
+    val viewModel = MealInfoViewModel(
+      mealId = "m_active_remove",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    viewModel.handleAction(MealInfoAction.RemovePhoto)
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value as MealInfoUiState.Success
+    assertEquals(null, state.meal.photoUri)
+    assertEquals(null, repository.getMealById("m_active_remove")?.photoUri)
+    collectJob.cancel()
+  }
+
+  @Test
+  fun removePhoto_whenMealIsInactive_doesNotRemove() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "m_inactive_remove",
+      locationName = "Chipotle",
+      name = "Bowl",
+      carbsGrams = 45,
+      timestamp = fixedNow.minus(Duration.ofHours(24)),
+      photoUri = "content://orig.jpg",
+    )
+    repository.logMeal(meal)
+
+    val viewModel = MealInfoViewModel(
+      mealId = "m_inactive_remove",
+      mealRepository = repository,
+      dispatcherProvider = dispatcherProvider,
+      clock = { fixedNow },
+    )
+    val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
+    }
+    advanceUntilIdle()
+
+    viewModel.handleAction(MealInfoAction.RemovePhoto)
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value as MealInfoUiState.Success
+    assertEquals("content://orig.jpg", state.meal.photoUri)
+    assertEquals("content://orig.jpg", repository.getMealById("m_inactive_remove")?.photoUri)
+    collectJob.cancel()
+  }
 }
 

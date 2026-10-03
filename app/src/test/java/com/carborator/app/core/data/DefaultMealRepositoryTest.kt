@@ -342,6 +342,39 @@ class DefaultMealRepositoryTest {
     assertEquals(1, searchResults.size)
     assertEquals("m1", searchResults.first().id)
   }
+
+  @Test
+  fun updateMealPhoto_updatesDaoAndCleansUpPreviousPhoto() = runTest(testDispatcher) {
+    val deletedPhotos = mutableListOf<String?>()
+    val repoWithCleaner = DefaultMealRepository(
+      mealDao = fakeDao,
+      dispatcherProvider = TestDispatcherProvider(testDispatcher),
+      onPhotoDeleted = { deletedPhotos.add(it) },
+    )
+    repoWithCleaner.logMeal(LoggedMeal(id = "m1", locationName = "Cafe", name = "Coffee", carbsGrams = 0, photoUri = "content://old.jpg"))
+
+    repoWithCleaner.updateMealPhoto("m1", "content://new.jpg")
+
+    val updated = repoWithCleaner.getMealById("m1")
+    assertEquals("content://new.jpg", updated?.photoUri)
+    assertEquals(listOf("content://old.jpg"), deletedPhotos)
+  }
+
+  @Test
+  fun deleteMeal_deletesAssociatedPhoto() = runTest(testDispatcher) {
+    val deletedPhotos = mutableListOf<String?>()
+    val repoWithCleaner = DefaultMealRepository(
+      mealDao = fakeDao,
+      dispatcherProvider = TestDispatcherProvider(testDispatcher),
+      onPhotoDeleted = { deletedPhotos.add(it) },
+    )
+    repoWithCleaner.logMeal(LoggedMeal(id = "m2", locationName = "Cafe", name = "Tea", carbsGrams = 0, photoUri = "content://delete_me.jpg"))
+
+    repoWithCleaner.deleteMeal("m2")
+
+    assertNull(repoWithCleaner.getMealById("m2"))
+    assertEquals(listOf("content://delete_me.jpg"), deletedPhotos)
+  }
 }
 
 
@@ -422,6 +455,13 @@ class FakeMealDao : MealDao {
     val current = meals.value.toMutableMap()
     val existing = current[id] ?: return
     current[id] = existing.copy(notes = notes, normalizedNotes = normalizedNotes)
+    meals.value = current
+  }
+
+  override suspend fun updateMealPhoto(id: String, photoUri: String?) {
+    val existing = meals.value[id] ?: return
+    val current = meals.value.toMutableMap()
+    current[id] = existing.copy(photoUri = photoUri)
     meals.value = current
   }
 

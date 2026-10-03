@@ -1,5 +1,7 @@
 package com.carburetor.app.feature.meallog
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,16 +16,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -34,6 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -56,6 +63,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -70,6 +79,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
+import coil.compose.AsyncImage
+import com.carburetor.app.core.storage.MealPhotoStorage
+import android.net.Uri
+import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.text.format.DateFormat
@@ -96,8 +109,13 @@ fun LogMealRoute(
     )
   ),
 ) {
+  val context = LocalContext.current
   DisposableEffect(Unit) {
     onDispose {
+      val unpersisted = viewModel.uiState.value.photoUri
+      if (unpersisted != null) {
+        MealPhotoStorage(context).deletePhoto(unpersisted)
+      }
       viewModel.handleAction(LogMealAction.Reset)
     }
   }
@@ -107,6 +125,10 @@ fun LogMealRoute(
     uiState = uiState,
     onAction = viewModel::handleAction,
     onBack = {
+      val unpersisted = viewModel.uiState.value.photoUri
+      if (unpersisted != null) {
+        MealPhotoStorage(context).deletePhoto(unpersisted)
+      }
       viewModel.handleAction(LogMealAction.Reset)
       onBack()
     },
@@ -128,6 +150,44 @@ fun LogMealScreen(
   val zoneId = ZoneId.systemDefault()
   val timeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(zoneId)
   val formattedTime = timeFormatter.format(uiState.timestamp)
+
+  val context = LocalContext.current
+  val photoStorage = remember { MealPhotoStorage(context) }
+  var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
+  var pendingPhotoUri by remember { mutableStateOf<Uri?>(null) }
+
+  val cameraLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.TakePicture(),
+  ) { success ->
+    if (success && pendingPhotoUri != null) {
+      val previousUri = uiState.photoUri
+      if (previousUri != null && previousUri != pendingPhotoUri.toString()) {
+        photoStorage.deletePhoto(previousUri)
+      }
+      onAction(LogMealAction.SetPhotoUri(pendingPhotoUri.toString()))
+    } else {
+      pendingPhotoFile?.let { file ->
+        if (file.exists() && file.length() == 0L) {
+          file.delete()
+        }
+      }
+    }
+    pendingPhotoFile = null
+    pendingPhotoUri = null
+  }
+
+  val launchCamera: () -> Unit = {
+    try {
+      val (uri, file) = photoStorage.createPhotoUri()
+      pendingPhotoUri = uri
+      pendingPhotoFile = file
+      cameraLauncher.launch(uri)
+    } catch (_: Exception) {
+      pendingPhotoFile?.delete()
+      pendingPhotoFile = null
+      pendingPhotoUri = null
+    }
+  }
 
   val todayLocalDate = LocalDate.now(zoneId)
   val mealLocalDate = uiState.timestamp.atZone(zoneId).toLocalDate()
@@ -457,8 +517,17 @@ fun LogMealScreen(
         onAction = onAction,
       )
 
-      // 4. NOTES / DESCRIPTION SECTION
+      // 4. MEAL PHOTO SECTION (OPTIONAL)
+      LogMealPhotoSection(
+        photoUri = uiState.photoUri,
+        onTakePhoto = launchCamera,
+        onRemovePhoto = {
+          uiState.photoUri?.let { uri -> photoStorage.deletePhoto(uri) }
+          onAction(LogMealAction.RemovePhoto)
+        },
+      )
 
+      // 5. NOTES / DESCRIPTION SECTION
       Text(
         text = stringResource(R.string.log_meal_notes_label),
         style = MaterialTheme.typography.labelLarge,
@@ -799,6 +868,100 @@ private fun DurationStepperRow(
         enabled = durationMinutes < 360,
         label = { Text(stringResource(R.string.log_meal_extended_bolus_step_up_30m)) },
       )
+    }
+  }
+}
+
+@Composable
+private fun LogMealPhotoSection(
+  photoUri: String?,
+  onTakePhoto: () -> Unit,
+  onRemovePhoto: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Text(
+      text = stringResource(R.string.log_meal_photo_label),
+      style = MaterialTheme.typography.labelLarge,
+      fontWeight = FontWeight.Bold,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    if (photoUri == null) {
+      OutlinedCard(
+        onClick = onTakePhoto,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+        ),
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+          horizontalArrangement = Arrangement.Center,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = stringResource(R.string.log_meal_photo_add),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        }
+      }
+    } else {
+      OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+        ),
+      ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          AsyncImage(
+            model = photoUri,
+            contentDescription = stringResource(R.string.log_meal_photo_cd),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(180.dp)
+              .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+          )
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            OutlinedButton(
+              onClick = onTakePhoto,
+              shape = MaterialTheme.shapes.small,
+              modifier = Modifier.padding(end = 8.dp),
+            ) {
+              Text(stringResource(R.string.log_meal_photo_retake))
+            }
+            TextButton(
+              onClick = onRemovePhoto,
+              colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+              Text(stringResource(R.string.log_meal_photo_remove))
+            }
+          }
+        }
+      }
     }
   }
 }

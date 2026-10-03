@@ -27,6 +27,9 @@ sealed interface LogMealAction {
   data class AdjustExtendedPercentage(val delta: Int) : LogMealAction
   data class AdjustDuration(val deltaMinutes: Int) : LogMealAction
 
+  data class SetPhotoUri(val uri: String?) : LogMealAction
+  data object RemovePhoto : LogMealAction
+
   data class SaveMeal(val onSuccess: () -> Unit = {}) : LogMealAction
 
   data object DismissDropdowns : LogMealAction

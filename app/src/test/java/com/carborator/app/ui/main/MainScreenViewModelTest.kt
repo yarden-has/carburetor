@@ -112,6 +112,12 @@ private class FakeMealRepository : MealRepository {
     }
   }
 
+  override suspend fun updateMealPhoto(id: String, photoUri: String?) {
+    meals.value = meals.value.map {
+      if (it.id == id) it.copy(photoUri = photoUri) else it
+    }
+  }
+
   override suspend fun logMeal(meal: LoggedMeal) {
     meals.value = meals.value + meal
   }

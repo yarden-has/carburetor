@@ -1,5 +1,7 @@
 package com.carburetor.app.feature.mealinfo
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Button
@@ -37,13 +40,19 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -55,6 +64,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.carburetor.app.core.storage.MealPhotoStorage
+import android.net.Uri
+import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carburetor.app.CarburetorApplication
@@ -101,6 +114,40 @@ fun MealInfoScreen(
   onNavigateToMeal: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val context = LocalContext.current
+  val photoStorage = remember { MealPhotoStorage(context) }
+  var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
+  var pendingPhotoUri by remember { mutableStateOf<Uri?>(null) }
+
+  val cameraLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.TakePicture(),
+  ) { success ->
+    if (success && pendingPhotoUri != null) {
+      onAction(MealInfoAction.UpdatePhoto(pendingPhotoUri.toString()))
+    } else {
+      pendingPhotoFile?.let { file ->
+        if (file.exists() && file.length() == 0L) {
+          file.delete()
+        }
+      }
+    }
+    pendingPhotoFile = null
+    pendingPhotoUri = null
+  }
+
+  val launchCamera: () -> Unit = {
+    try {
+      val (uri, file) = photoStorage.createPhotoUri()
+      pendingPhotoUri = uri
+      pendingPhotoFile = file
+      cameraLauncher.launch(uri)
+    } catch (_: Exception) {
+      pendingPhotoFile?.delete()
+      pendingPhotoFile = null
+      pendingPhotoUri = null
+    }
+  }
+
   Scaffold(
     modifier = modifier,
     topBar = {
@@ -166,6 +213,7 @@ fun MealInfoScreen(
           MealInfoContent(
             state = uiState,
             onAction = onAction,
+            onLaunchCamera = launchCamera,
             onNavigateToMeal = onNavigateToMeal,
           )
         }
@@ -178,6 +226,7 @@ fun MealInfoScreen(
 private fun MealInfoContent(
   state: MealInfoUiState.Success,
   onAction: (MealInfoAction) -> Unit,
+  onLaunchCamera: () -> Unit,
   onNavigateToMeal: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -349,7 +398,15 @@ private fun MealInfoContent(
       }
     }
 
-    // 3. INLINE NOTES / DESCRIPTION SECTION
+    // 3. MEAL PHOTO SECTION (OPTIONAL / ACTIVE EDITABLE)
+    MealInfoPhotoSection(
+      photoUri = state.meal.photoUri,
+      isActive = state.isActive,
+      onTakePhoto = onLaunchCamera,
+      onRemovePhoto = { onAction(MealInfoAction.RemovePhoto) },
+    )
+
+    // 4. INLINE NOTES / DESCRIPTION SECTION
     OutlinedCard(
 
       modifier = Modifier.fillMaxWidth(),
@@ -579,6 +636,111 @@ private fun RelatedMealCard(
   }
 }
 
+@Composable
+private fun MealInfoPhotoSection(
+  photoUri: String?,
+  isActive: Boolean,
+  onTakePhoto: () -> Unit,
+  onRemovePhoto: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  if (photoUri == null && !isActive) return
+
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Text(
+      text = stringResource(R.string.meal_info_photo_title),
+      style = MaterialTheme.typography.titleSmall,
+      fontWeight = FontWeight.Bold,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+
+    if (photoUri == null) {
+      OutlinedCard(
+        onClick = onTakePhoto,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+          horizontalArrangement = Arrangement.Center,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = BrandAmber,
+            modifier = Modifier.size(20.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = stringResource(R.string.meal_info_photo_add),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = BrandAmber,
+          )
+        }
+      }
+    } else {
+      OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+      ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          AsyncImage(
+            model = photoUri,
+            contentDescription = stringResource(R.string.log_meal_photo_cd),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(200.dp)
+              .clip(
+                if (isActive) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                else RoundedCornerShape(16.dp)
+              ),
+          )
+
+          if (isActive) {
+            Row(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+              horizontalArrangement = Arrangement.End,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              OutlinedButton(
+                onClick = onTakePhoto,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.padding(end = 8.dp),
+              ) {
+                Text(stringResource(R.string.meal_info_photo_retake))
+              }
+              TextButton(
+                onClick = onRemovePhoto,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+              ) {
+                Text(stringResource(R.string.meal_info_photo_remove))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 @Preview(name = "Meal Info - Active Meal (Light)", showBackground = true)
 @Composable
 fun MealInfoActivePreview() {
@@ -592,6 +754,7 @@ fun MealInfoActivePreview() {
           carbsGrams = 45,
           notes = "Brown rice base, light olive oil, avocado on the side",
           timestamp = Instant.now(),
+          photoUri = "content://com.carburetor.app/meal_1.jpg",
         ),
         isActive = true,
         formattedTimestamp = "Today, 12:45 PM",

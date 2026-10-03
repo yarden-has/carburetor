@@ -62,6 +62,9 @@ interface MealDao {
   @Query("UPDATE meals SET notes = :notes, normalized_notes = :normalizedNotes WHERE id = :id")
   suspend fun updateMealNotes(id: String, notes: String, normalizedNotes: String)
 
+  @Query("UPDATE meals SET photo_uri = :photoUri WHERE id = :id")
+  suspend fun updateMealPhoto(id: String, photoUri: String?)
+
   @Query("""
     SELECT MAX(location_name) AS location_name, COUNT(*) AS visit_count, MAX(timestamp_epoch_millis) AS last_visited_epoch_millis
     FROM meals

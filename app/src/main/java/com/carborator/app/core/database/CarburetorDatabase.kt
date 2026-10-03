@@ -15,12 +15,22 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
   }
 }
 
+val MIGRATION_2_3 = object : Migration(2, 3) {
+  override fun migrate(db: SupportSQLiteDatabase) {
+    db.execSQL("ALTER TABLE meals ADD COLUMN photo_uri TEXT DEFAULT NULL")
+  }
+}
+
 @Database(
   entities = [MealEntity::class],
-  version = 2,
+  version = 3,
   exportSchema = true,
 )
 abstract class CarburetorDatabase : RoomDatabase() {
   abstract fun mealDao(): MealDao
-}
 
+  companion object {
+    val MIGRATION_1_2 = com.carburetor.app.core.database.MIGRATION_1_2
+    val MIGRATION_2_3 = com.carburetor.app.core.database.MIGRATION_2_3
+  }
+}

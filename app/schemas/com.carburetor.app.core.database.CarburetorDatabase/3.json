@@ -1,0 +1,128 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "a4556708b11f5c45b064d6ca64ed5c32",
+    "entities": [
+      {
+        "tableName": "meals",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `location_name` TEXT NOT NULL, `name` TEXT NOT NULL, `carbs_grams` INTEGER NOT NULL, `notes` TEXT NOT NULL, `timestamp_epoch_millis` INTEGER NOT NULL, `normalized_location_name` TEXT NOT NULL, `normalized_name` TEXT NOT NULL, `normalized_notes` TEXT NOT NULL, `now_percentage` INTEGER, `extended_percentage` INTEGER, `duration_minutes` INTEGER, `photo_uri` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "locationName",
+            "columnName": "location_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "carbsGrams",
+            "columnName": "carbs_grams",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestampEpochMillis",
+            "columnName": "timestamp_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "normalizedLocationName",
+            "columnName": "normalized_location_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "normalizedName",
+            "columnName": "normalized_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "normalizedNotes",
+            "columnName": "normalized_notes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nowPercentage",
+            "columnName": "now_percentage",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "extendedPercentage",
+            "columnName": "extended_percentage",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "durationMinutes",
+            "columnName": "duration_minutes",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "photoUri",
+            "columnName": "photo_uri",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_meals_timestamp_epoch_millis",
+            "unique": false,
+            "columnNames": [
+              "timestamp_epoch_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_meals_timestamp_epoch_millis` ON `${TABLE_NAME}` (`timestamp_epoch_millis`)"
+          },
+          {
+            "name": "index_meals_normalized_location_name",
+            "unique": false,
+            "columnNames": [
+              "normalized_location_name"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_meals_normalized_location_name` ON `${TABLE_NAME}` (`normalized_location_name`)"
+          },
+          {
+            "name": "index_meals_normalized_name",
+            "unique": false,
+            "columnNames": [
+              "normalized_name"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_meals_normalized_name` ON `${TABLE_NAME}` (`normalized_name`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a4556708b11f5c45b064d6ca64ed5c32')"
+    ]
+  }
+}

@@ -23,6 +23,7 @@ data class LogMealUiState(
   val nowPercentageInput: String = "60",
   val extendedPercentageInput: String = "40",
   val durationMinutes: Int = 120,
+  val photoUri: String? = null,
 ) {
   val parsedCarbsGrams: Int?
     get() {
