@@ -33,6 +33,9 @@ interface MealRepository {
   /** Updates notes for an existing meal by [id]. */
   suspend fun updateMealNotes(id: String, notes: String)
 
+  /** Updates the photo URI for an existing meal by [id], or removes it if null. */
+  suspend fun updateMealPhoto(id: String, photoUri: String?)
+
   /** Persists a new logged meal. */
   suspend fun logMeal(meal: LoggedMeal)
 

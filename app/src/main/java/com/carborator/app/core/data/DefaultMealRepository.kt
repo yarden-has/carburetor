@@ -7,6 +7,7 @@ import com.carburetor.app.core.database.mapper.asExternalModel
 import com.carburetor.app.core.model.LoggedMeal
 import com.carburetor.app.core.model.MealLocation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -16,6 +17,7 @@ import java.time.Instant
 class DefaultMealRepository(
   private val mealDao: MealDao,
   private val dispatcherProvider: DispatcherProvider,
+  private val onPhotoDeleted: ((String?) -> Unit)? = null,
 ) : MealRepository {
 
   override fun getAllMeals(limit: Int, offset: Int): Flow<List<LoggedMeal>> {
@@ -97,6 +99,16 @@ class DefaultMealRepository(
     }
   }
 
+  override suspend fun updateMealPhoto(id: String, photoUri: String?) {
+    withContext(dispatcherProvider.io) {
+      val currentMeal = mealDao.getMealById(id)
+      if (currentMeal?.photoUri != null && currentMeal.photoUri != photoUri) {
+        onPhotoDeleted?.invoke(currentMeal.photoUri)
+      }
+      mealDao.updateMealPhoto(id = id, photoUri = photoUri)
+    }
+  }
+
   override suspend fun logMeal(meal: LoggedMeal) {
     withContext(dispatcherProvider.io) {
       mealDao.insertMeal(meal.asEntity())
@@ -105,12 +117,22 @@ class DefaultMealRepository(
 
   override suspend fun deleteMeal(id: String) {
     withContext(dispatcherProvider.io) {
+      val meal = mealDao.getMealById(id)
+      if (meal?.photoUri != null) {
+        onPhotoDeleted?.invoke(meal.photoUri)
+      }
       mealDao.deleteMealById(id)
     }
   }
 
   override suspend fun clearAllMeals() {
     withContext(dispatcherProvider.io) {
+      val allMeals = mealDao.getRecentMeals(limit = 10000).first()
+      allMeals.forEach { meal ->
+        if (meal.photoUri != null) {
+          onPhotoDeleted?.invoke(meal.photoUri)
+        }
+      }
       mealDao.deleteAllMeals()
     }
   }

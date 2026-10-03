@@ -23,9 +23,11 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
   }
 
   override val mealRepository: MealRepository by lazy {
+    val photoStorage = com.carburetor.app.core.storage.MealPhotoStorage(application)
     DefaultMealRepository(
       mealDao = database.mealDao(),
-      dispatcherProvider = DefaultDispatcherProvider()
+      dispatcherProvider = DefaultDispatcherProvider(),
+      onPhotoDeleted = { uri -> photoStorage.deletePhoto(uri) },
     )
   }
 }
