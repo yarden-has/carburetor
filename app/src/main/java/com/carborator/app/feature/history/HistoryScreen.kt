@@ -110,7 +110,7 @@ fun HistoryScreen(
   var showNukeDialog by remember { mutableStateOf(false) }
   val snackbarHostState = remember { SnackbarHostState() }
   val coroutineScope = rememberCoroutineScope()
-  val context = LocalContext.current
+  val cleanSuccessMessage = stringResource(R.string.clean_database_success)
 
   Scaffold(
     modifier = modifier,
@@ -151,10 +151,11 @@ fun HistoryScreen(
               onAction(HistoryAction.ClearAllMeals)
               coroutineScope.launch {
                 snackbarHostState.showSnackbar(
-                  message = context.getString(R.string.clean_database_success)
+                  message = cleanSuccessMessage
                 )
               }
             },
+
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
           ) {
             Text(stringResource(R.string.clean_database_confirm))
