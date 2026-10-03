@@ -156,6 +156,30 @@ class DefaultMealRepositoryTest {
   }
 
   @Test
+  fun logMeal_withExtendedBolus_persistsAndRetrievesExtendedBolus() = runTest(testDispatcher) {
+    val meal = LoggedMeal(
+      id = "ext-test",
+      locationName = "Taco Truck",
+      name = "Carnitas Tacos",
+      carbsGrams = 55,
+      extendedBolus = com.carburetor.app.core.model.ExtendedBolus(
+        nowPercentage = 60,
+        extendedPercentage = 40,
+        durationMinutes = 150,
+      ),
+    )
+    repository.logMeal(meal)
+
+    val retrieved = repository.getMealById("ext-test")
+    assertNotNull(retrieved)
+    assertNotNull(retrieved?.extendedBolus)
+    assertEquals(60, retrieved?.extendedBolus?.nowPercentage)
+    assertEquals(40, retrieved?.extendedBolus?.extendedPercentage)
+    assertEquals(150, retrieved?.extendedBolus?.durationMinutes)
+  }
+
+
+  @Test
   fun deleteMeal_removesMeal() = runTest(testDispatcher) {
     repository.logMeal(LoggedMeal(id = "del-1", locationName = "Place", name = "Burger", carbsGrams = 30))
     assertEquals(1, repository.getAllMeals().first().size)

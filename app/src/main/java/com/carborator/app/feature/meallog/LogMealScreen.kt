@@ -30,6 +30,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,12 +38,14 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
+
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -448,7 +451,14 @@ fun LogMealScreen(
         }
       }
 
+      // EXTENDED BOLUS SECTION
+      ExtendedBolusCard(
+        uiState = uiState,
+        onAction = onAction,
+      )
+
       // 4. NOTES / DESCRIPTION SECTION
+
       Text(
         text = stringResource(R.string.log_meal_notes_label),
         style = MaterialTheme.typography.labelLarge,
@@ -596,9 +606,207 @@ private fun LogMealDateTimePicker(
   )
 }
 
+@Composable
+private fun ExtendedBolusCard(
+  uiState: LogMealUiState,
+  onAction: (LogMealAction) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  OutlinedCard(
+    modifier = modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.large,
+    colors = CardDefaults.outlinedCardColors(
+      containerColor = if (uiState.isExtendedBolusEnabled) {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+      } else {
+        MaterialTheme.colorScheme.surface
+      },
+    ),
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+          Text(
+            text = stringResource(R.string.log_meal_extended_bolus_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+          Text(
+            text = stringResource(R.string.log_meal_extended_bolus_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Switch(
+          checked = uiState.isExtendedBolusEnabled,
+          onCheckedChange = { onAction(LogMealAction.ToggleExtendedBolus) },
+        )
+      }
+
+      if (uiState.isExtendedBolusEnabled) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+        // 1. NOW (IMMEDIATE)
+        PercentageStepperRow(
+          label = stringResource(R.string.log_meal_extended_bolus_now_label),
+          value = uiState.nowPercentageInput,
+          onValueChange = { onAction(LogMealAction.UpdateNowPercentage(it)) },
+          onAdjust = { delta -> onAction(LogMealAction.AdjustNowPercentage(delta)) },
+          isDecreaseEnabled = (uiState.parsedNowPercentage ?: 0) > 0,
+          isIncreaseEnabled = (uiState.parsedNowPercentage ?: 0) < 100,
+        )
+
+        // 2. EXTENDED
+        PercentageStepperRow(
+          label = stringResource(R.string.log_meal_extended_bolus_extended_label),
+          value = uiState.extendedPercentageInput,
+          onValueChange = { onAction(LogMealAction.UpdateExtendedPercentage(it)) },
+          onAdjust = { delta -> onAction(LogMealAction.AdjustExtendedPercentage(delta)) },
+          isDecreaseEnabled = (uiState.parsedExtendedPercentage ?: 0) > 0,
+          isIncreaseEnabled = (uiState.parsedExtendedPercentage ?: 0) < 100,
+        )
+
+        // 3. DURATION
+        DurationStepperRow(
+          durationMinutes = uiState.durationMinutes,
+          onAdjust = { delta -> onAction(LogMealAction.AdjustDuration(delta)) },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun PercentageStepperRow(
+  label: String,
+  value: String,
+  onValueChange: (String) -> Unit,
+  onAdjust: (Int) -> Unit,
+  isDecreaseEnabled: Boolean,
+  isIncreaseEnabled: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelMedium,
+      fontWeight = FontWeight.SemiBold,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      AssistChip(
+        onClick = { onAdjust(-5) },
+        enabled = isDecreaseEnabled,
+        label = { Text(stringResource(R.string.log_meal_extended_bolus_step_down_5)) },
+      )
+
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+      ) {
+        OutlinedTextField(
+          value = value,
+          onValueChange = onValueChange,
+          modifier = Modifier.width(76.dp),
+          singleLine = true,
+          textStyle = MaterialTheme.typography.titleMedium.copy(
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+          ),
+          keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Next,
+          ),
+          shape = MaterialTheme.shapes.small,
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+          text = stringResource(R.string.log_meal_extended_bolus_unit_percent),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+
+      AssistChip(
+        onClick = { onAdjust(5) },
+        enabled = isIncreaseEnabled,
+        label = { Text(stringResource(R.string.log_meal_extended_bolus_step_up_5)) },
+      )
+    }
+  }
+}
+
+@Composable
+private fun DurationStepperRow(
+  durationMinutes: Int,
+  onAdjust: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val hours = durationMinutes / 60
+  val minutes = durationMinutes % 60
+  val durationText = stringResource(R.string.log_meal_extended_bolus_duration_format, hours, minutes)
+
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Text(
+      text = stringResource(R.string.log_meal_extended_bolus_duration_label),
+      style = MaterialTheme.typography.labelMedium,
+      fontWeight = FontWeight.SemiBold,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      AssistChip(
+        onClick = { onAdjust(-30) },
+        enabled = durationMinutes > 30,
+        label = { Text(stringResource(R.string.log_meal_extended_bolus_step_down_30m)) },
+      )
+
+      Text(
+        text = durationText,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+
+      AssistChip(
+        onClick = { onAdjust(30) },
+        enabled = durationMinutes < 360,
+        label = { Text(stringResource(R.string.log_meal_extended_bolus_step_up_30m)) },
+      )
+    }
+  }
+}
+
 @Preview(name = "Light Mode", showBackground = true)
 @Composable
 fun LogMealScreenPreview() {
+
   CarburetorTheme {
     LogMealScreen(
       uiState = LogMealUiState(
@@ -650,3 +858,25 @@ fun LogMealScreenRtlPreview() {
     }
   }
 }
+
+@Preview(name = "Extended Bolus Active", showBackground = true)
+@Composable
+fun LogMealScreenExtendedBolusPreview() {
+  CarburetorTheme {
+    LogMealScreen(
+      uiState = LogMealUiState(
+        locationQuery = "Chipotle",
+        mealName = "Burrito Bowl",
+        carbsInput = "55",
+        isExtendedBolusEnabled = true,
+        nowPercentageInput = "60",
+        extendedPercentageInput = "40",
+        durationMinutes = 120,
+      ),
+      onAction = {},
+      onBack = {},
+      onMealSaved = {},
+    )
+  }
+}
+

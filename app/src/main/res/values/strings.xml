@@ -59,4 +59,33 @@
     <string name="meal_info_not_found">Meal entry not found</string>
     <string name="meal_info_back_cd">Navigate back</string>
     <string name="meal_info_home_cd">Return to history</string>
-</resources>
+
+    <!-- Extended Bolus -->
+    <string name="log_meal_extended_bolus_title">Extended Bolus</string>
+    <string name="log_meal_extended_bolus_desc">Split insulin delivery over time</string>
+    <string name="log_meal_extended_bolus_now_label">Now (Immediate)</string>
+    <string name="log_meal_extended_bolus_extended_label">Extended</string>
+    <string name="log_meal_extended_bolus_duration_label">Duration (30m – 6h)</string>
+    <string name="log_meal_extended_bolus_unit_percent">%</string>
+    <string name="log_meal_extended_bolus_step_down_5">-5%</string>
+    <string name="log_meal_extended_bolus_step_up_5">+5%</string>
+    <string name="log_meal_extended_bolus_step_down_30m">-30m</string>
+    <string name="log_meal_extended_bolus_step_up_30m">+30m</string>
+    <string name="log_meal_extended_bolus_duration_format">%1$d hr %2$02d min</string>
+    <string name="log_meal_extended_bolus_now_decrease_cd">Decrease now percentage by 5 percent</string>
+    <string name="log_meal_extended_bolus_now_increase_cd">Increase now percentage by 5 percent</string>
+    <string name="log_meal_extended_bolus_ext_decrease_cd">Decrease extended percentage by 5 percent</string>
+    <string name="log_meal_extended_bolus_ext_increase_cd">Increase extended percentage by 5 percent</string>
+    <string name="log_meal_extended_bolus_duration_decrease_cd">Decrease duration by 30 minutes</string>
+    <string name="log_meal_extended_bolus_duration_increase_cd">Increase duration by 30 minutes</string>
+
+    <string name="history_extended_bolus_badge">⚡ %1$d%% Now  •  ⏳ %2$d%% Ext (%3$s)</string>
+    <string name="history_extended_bolus_duration_hours_mins">%1$dh %2$02dm</string>
+    <string name="history_extended_bolus_duration_hours">%1$dh</string>
+
+    <string name="meal_info_extended_bolus_title">Extended Bolus</string>
+    <string name="meal_info_extended_bolus_now">⚡ Immediate (Now): %1$d%%</string>
+    <string name="meal_info_extended_bolus_extended">⏳ Extended: %1$d%%</string>
+    <string name="meal_info_extended_bolus_duration">⏱ Duration: %1$s</string>
+</resources>
+

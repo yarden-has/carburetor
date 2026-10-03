@@ -41,4 +41,14 @@ data class MealEntity(
 
   @ColumnInfo(name = "normalized_notes")
   val normalizedNotes: String = "",
+
+  @ColumnInfo(name = "now_percentage")
+  val nowPercentage: Int? = null,
+
+  @ColumnInfo(name = "extended_percentage")
+  val extendedPercentage: Int? = null,
+
+  @ColumnInfo(name = "duration_minutes")
+  val durationMinutes: Int? = null,
 )
+

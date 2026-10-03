@@ -8,6 +8,16 @@ import java.text.Normalizer
 import java.time.Instant
 
 fun MealEntity.asExternalModel(): LoggedMeal {
+  val bolus = if (nowPercentage != null && extendedPercentage != null && durationMinutes != null) {
+    com.carburetor.app.core.model.ExtendedBolus(
+      nowPercentage = nowPercentage,
+      extendedPercentage = extendedPercentage,
+      durationMinutes = durationMinutes,
+    )
+  } else {
+    null
+  }
+
   return LoggedMeal(
     id = id,
     locationName = locationName,
@@ -15,6 +25,7 @@ fun MealEntity.asExternalModel(): LoggedMeal {
     carbsGrams = carbsGrams,
     notes = notes,
     timestamp = Instant.ofEpochMilli(timestampEpochMillis),
+    extendedBolus = bolus,
   )
 }
 
@@ -29,8 +40,12 @@ fun LoggedMeal.asEntity(): MealEntity {
     normalizedLocationName = locationName.normalizeForStorage(),
     normalizedName = name.normalizeForStorage(),
     normalizedNotes = notes.normalizeForStorage(),
+    nowPercentage = extendedBolus?.nowPercentage,
+    extendedPercentage = extendedBolus?.extendedPercentage,
+    durationMinutes = extendedBolus?.durationMinutes,
   )
 }
+
 
 fun LocationAggregate.asExternalModel(): MealLocation {
   return MealLocation(

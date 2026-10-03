@@ -6,6 +6,7 @@ import com.carburetor.app.core.common.DefaultDispatcherProvider
 import com.carburetor.app.core.data.DefaultMealRepository
 import com.carburetor.app.core.data.MealRepository
 import com.carburetor.app.core.database.CarburetorDatabase
+import com.carburetor.app.core.database.MIGRATION_1_2
 
 interface AppContainer {
   val mealRepository: MealRepository
@@ -17,8 +18,11 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
       application,
       CarburetorDatabase::class.java,
       "carburetor.db"
-    ).build()
+    )
+    .addMigrations(MIGRATION_1_2)
+    .build()
   }
+
 
   override val mealRepository: MealRepository by lazy {
     DefaultMealRepository(

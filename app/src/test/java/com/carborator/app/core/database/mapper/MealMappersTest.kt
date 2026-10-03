@@ -72,4 +72,48 @@ class MealMappersTest {
     assertEquals(7, location.visitCount)
     assertEquals(Instant.ofEpochMilli(epochMillis), location.lastVisited)
   }
+
+  @Test
+  fun mealEntity_withExtendedBolus_mapsToDomainCorrectly() {
+    val entity = MealEntity(
+      id = "meal-ext",
+      locationName = "Pizzeria",
+      name = "Deep Dish Pizza",
+      carbsGrams = 80,
+      notes = "High fat",
+      timestampEpochMillis = 1727376000000L,
+      nowPercentage = 60,
+      extendedPercentage = 40,
+      durationMinutes = 180,
+    )
+
+    val domain = entity.asExternalModel()
+    org.junit.Assert.assertNotNull(domain.extendedBolus)
+    assertEquals(60, domain.extendedBolus?.nowPercentage)
+    assertEquals(40, domain.extendedBolus?.extendedPercentage)
+    assertEquals(180, domain.extendedBolus?.durationMinutes)
+  }
+
+  @Test
+  fun loggedMeal_withExtendedBolus_mapsToEntityCorrectly() {
+    val domain = LoggedMeal(
+      id = "meal-ext-2",
+      locationName = "Steakhouse",
+      name = "Ribeye and Potatoes",
+      carbsGrams = 45,
+      notes = "Protein heavy",
+      timestamp = Instant.ofEpochMilli(1727376000000L),
+      extendedBolus = com.carburetor.app.core.model.ExtendedBolus(
+        nowPercentage = 70,
+        extendedPercentage = 30,
+        durationMinutes = 120,
+      ),
+    )
+
+    val entity = domain.asEntity()
+    assertEquals(70, entity.nowPercentage)
+    assertEquals(30, entity.extendedPercentage)
+    assertEquals(120, entity.durationMinutes)
+  }
 }
+

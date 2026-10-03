@@ -20,8 +20,16 @@ sealed interface LogMealAction {
   data class UpdateTimestamp(val timestamp: Instant) : LogMealAction
   data class SetDatePickerVisible(val visible: Boolean) : LogMealAction
 
+  data object ToggleExtendedBolus : LogMealAction
+  data class UpdateNowPercentage(val input: String) : LogMealAction
+  data class UpdateExtendedPercentage(val input: String) : LogMealAction
+  data class AdjustNowPercentage(val delta: Int) : LogMealAction
+  data class AdjustExtendedPercentage(val delta: Int) : LogMealAction
+  data class AdjustDuration(val deltaMinutes: Int) : LogMealAction
+
   data class SaveMeal(val onSuccess: () -> Unit = {}) : LogMealAction
 
   data object DismissDropdowns : LogMealAction
   data object Reset : LogMealAction
 }
+

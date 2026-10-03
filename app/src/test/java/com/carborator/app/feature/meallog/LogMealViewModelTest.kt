@@ -288,4 +288,117 @@ class LogMealViewModelTest {
     viewModel.handleAction(LogMealAction.UpdateNotes("Some notes"))
     assertFalse(viewModel.uiState.value.isMealNameDropdownExpanded)
   }
+
+  @Test
+  fun toggleExtendedBolus_togglesEnabledFlag() = runTest(testDispatcher) {
+    assertFalse(viewModel.uiState.value.isExtendedBolusEnabled)
+    viewModel.handleAction(LogMealAction.ToggleExtendedBolus)
+    assertTrue(viewModel.uiState.value.isExtendedBolusEnabled)
+    viewModel.handleAction(LogMealAction.ToggleExtendedBolus)
+    assertFalse(viewModel.uiState.value.isExtendedBolusEnabled)
+  }
+
+  @Test
+  fun updateNowPercentage_recalculatesExtendedPercentage() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateNowPercentage("70"))
+    assertEquals("70", viewModel.uiState.value.nowPercentageInput)
+    assertEquals("30", viewModel.uiState.value.extendedPercentageInput)
+    assertEquals(70, viewModel.uiState.value.parsedNowPercentage)
+    assertEquals(30, viewModel.uiState.value.parsedExtendedPercentage)
+    assertTrue(viewModel.uiState.value.isValidExtendedBolus)
+  }
+
+  @Test
+  fun updateExtendedPercentage_recalculatesNowPercentage() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateExtendedPercentage("25"))
+    assertEquals("75", viewModel.uiState.value.nowPercentageInput)
+    assertEquals("25", viewModel.uiState.value.extendedPercentageInput)
+    assertEquals(75, viewModel.uiState.value.parsedNowPercentage)
+    assertEquals(25, viewModel.uiState.value.parsedExtendedPercentage)
+    assertTrue(viewModel.uiState.value.isValidExtendedBolus)
+  }
+
+  @Test
+  fun adjustNowPercentage_clampsBetween0And100() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateNowPercentage("95"))
+    viewModel.handleAction(LogMealAction.AdjustNowPercentage(10))
+    assertEquals("100", viewModel.uiState.value.nowPercentageInput)
+    assertEquals("0", viewModel.uiState.value.extendedPercentageInput)
+
+    viewModel.handleAction(LogMealAction.AdjustNowPercentage(-120))
+    assertEquals("0", viewModel.uiState.value.nowPercentageInput)
+    assertEquals("100", viewModel.uiState.value.extendedPercentageInput)
+  }
+
+  @Test
+  fun adjustDuration_clampsBetween30And360Minutes() = runTest(testDispatcher) {
+    assertEquals(120, viewModel.uiState.value.durationMinutes) // default 2h
+
+    viewModel.handleAction(LogMealAction.AdjustDuration(30))
+    assertEquals(150, viewModel.uiState.value.durationMinutes)
+
+    viewModel.handleAction(LogMealAction.AdjustDuration(300))
+    assertEquals(360, viewModel.uiState.value.durationMinutes) // clamped to 6h (360m)
+
+    viewModel.handleAction(LogMealAction.AdjustDuration(-500))
+    assertEquals(30, viewModel.uiState.value.durationMinutes) // clamped to 30m
+  }
+
+  @Test
+  fun canSubmit_requiresValidExtendedBolusWhenEnabled() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("50"))
+    assertTrue(viewModel.uiState.value.canSubmit)
+
+    viewModel.handleAction(LogMealAction.ToggleExtendedBolus)
+    assertTrue(viewModel.uiState.value.canSubmit) // default 60/40 is valid
+
+    viewModel.handleAction(LogMealAction.UpdateNowPercentage("abc"))
+    assertFalse(viewModel.uiState.value.canSubmit)
+
+    viewModel.handleAction(LogMealAction.UpdateNowPercentage("50"))
+    assertTrue(viewModel.uiState.value.canSubmit)
+  }
+
+  @Test
+  fun saveMeal_withExtendedBolus_persistsExtendedBolusInMeal() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("50"))
+    viewModel.handleAction(LogMealAction.ToggleExtendedBolus)
+    viewModel.handleAction(LogMealAction.UpdateNowPercentage("60"))
+    viewModel.handleAction(LogMealAction.AdjustDuration(60)) // 120 + 60 = 180 min (3h)
+
+    var saved = false
+    viewModel.handleAction(LogMealAction.SaveMeal(onSuccess = { saved = true }))
+    advanceUntilIdle()
+
+    assertTrue(saved)
+    val meals = repository.getAllMeals().first()
+    assertEquals(1, meals.size)
+    val meal = meals.first()
+    assertEquals(50, meal.carbsGrams)
+    org.junit.Assert.assertNotNull(meal.extendedBolus)
+    assertEquals(60, meal.extendedBolus?.nowPercentage)
+    assertEquals(40, meal.extendedBolus?.extendedPercentage)
+    assertEquals(180, meal.extendedBolus?.durationMinutes)
+  }
+
+  @Test
+  fun saveMeal_withoutExtendedBolus_savesMealWithNullExtendedBolus() = runTest(testDispatcher) {
+    viewModel.handleAction(LogMealAction.UpdateLocationQuery("Chipotle"))
+    viewModel.handleAction(LogMealAction.UpdateMealName("Bowl"))
+    viewModel.handleAction(LogMealAction.UpdateCarbs("50"))
+
+    var saved = false
+    viewModel.handleAction(LogMealAction.SaveMeal(onSuccess = { saved = true }))
+    advanceUntilIdle()
+
+    assertTrue(saved)
+    val meals = repository.getAllMeals().first()
+    assertEquals(1, meals.size)
+    assertNull(meals.first().extendedBolus)
+  }
 }
+
