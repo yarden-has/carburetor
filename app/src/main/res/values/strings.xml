@@ -61,4 +61,15 @@
     <string name="meal_info_not_found">Meal entry not found</string>
     <string name="meal_info_back_cd">Navigate back</string>
     <string name="meal_info_home_cd">Return to history</string>
+
+    <!-- Meal Photo -->
+    <string name="log_meal_photo_label">Meal Photo (Optional)</string>
+    <string name="log_meal_photo_add">Add Photo</string>
+    <string name="log_meal_photo_retake">Retake</string>
+    <string name="log_meal_photo_remove">Remove</string>
+    <string name="log_meal_photo_cd">Meal photo preview</string>
+    <string name="meal_info_photo_title">Meal Photo</string>
+    <string name="meal_info_photo_add">Add Photo</string>
+    <string name="meal_info_photo_retake">Retake Photo</string>
+    <string name="meal_info_photo_remove">Remove Photo</string>
 </resources>

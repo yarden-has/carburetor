@@ -20,6 +20,9 @@ sealed interface LogMealAction {
   data class UpdateTimestamp(val timestamp: Instant) : LogMealAction
   data class SetDatePickerVisible(val visible: Boolean) : LogMealAction
 
+  data class SetPhotoUri(val uri: String?) : LogMealAction
+  data object RemovePhoto : LogMealAction
+
   data class SaveMeal(val onSuccess: () -> Unit = {}) : LogMealAction
 
   data object DismissDropdowns : LogMealAction

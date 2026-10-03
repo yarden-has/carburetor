@@ -19,6 +19,7 @@ data class LogMealUiState(
   val isDatePickerVisible: Boolean = false,
   val isSaving: Boolean = false,
   val errorMessage: String? = null,
+  val photoUri: String? = null,
 ) {
   val parsedCarbsGrams: Int?
     get() {

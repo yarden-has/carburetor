@@ -114,6 +114,14 @@ class LogMealViewModel(
         _uiState.update { it.copy(isDatePickerVisible = action.visible) }
       }
 
+      is LogMealAction.SetPhotoUri -> {
+        _uiState.update { it.copy(photoUri = action.uri) }
+      }
+
+      is LogMealAction.RemovePhoto -> {
+        _uiState.update { it.copy(photoUri = null) }
+      }
+
       is LogMealAction.DismissDropdowns -> {
         _uiState.update { it.copy(isLocationDropdownExpanded = false, isMealNameDropdownExpanded = false) }
       }
@@ -146,6 +154,7 @@ class LogMealViewModel(
               carbsGrams = carbs,
               notes = state.notes.trim(),
               timestamp = state.timestamp,
+              photoUri = state.photoUri,
             )
             mealRepository.logMeal(meal)
 
