@@ -2,6 +2,7 @@ package com.carburetor.app.feature.meallog
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +27,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -43,9 +46,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -90,6 +96,8 @@ import com.carburetor.app.R
 import com.carburetor.app.core.common.DefaultDispatcherProvider
 import com.carburetor.app.core.data.DefaultMealRepository
 import com.carburetor.app.core.model.MealLocation
+import com.carburetor.app.theme.BrandAmber
+import com.carburetor.app.theme.BrandCharcoalDark
 import com.carburetor.app.theme.CarburetorTheme
 import java.time.Duration
 import java.time.Instant
@@ -242,8 +250,19 @@ fun LogMealScreen(
               Text(
                 text = timestampLabel,
                 style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = BrandAmber,
               )
             },
+            shape = RoundedCornerShape(8.dp),
+            border = SuggestionChipDefaults.suggestionChipBorder(
+              borderColor = BrandAmber.copy(alpha = 0.5f),
+              enabled = true,
+            ),
+            colors = SuggestionChipDefaults.suggestionChipColors(
+              containerColor = BrandAmber.copy(alpha = 0.08f),
+              labelColor = BrandAmber,
+            ),
             modifier = Modifier.padding(end = 12.dp),
           )
         },
@@ -262,7 +281,13 @@ fun LogMealScreen(
           onClick = { onAction(LogMealAction.SaveMeal(onSuccess = onMealSaved)) },
           enabled = uiState.canSubmit,
           modifier = Modifier.fillMaxWidth().height(52.dp),
-          shape = MaterialTheme.shapes.medium,
+          shape = RoundedCornerShape(12.dp),
+          colors = ButtonDefaults.buttonColors(
+            containerColor = BrandAmber,
+            contentColor = BrandCharcoalDark,
+            disabledContainerColor = BrandAmber.copy(alpha = 0.35f),
+            disabledContentColor = BrandCharcoalDark.copy(alpha = 0.38f),
+          ),
         ) {
           Text(
             text = stringResource(R.string.log_meal_action_save),
@@ -282,25 +307,37 @@ fun LogMealScreen(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       // 1. LOCATION SECTION
-      Text(
-        text = stringResource(R.string.log_meal_location_label),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Default.Place,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+          tint = BrandAmber,
+        )
+        Text(
+          text = stringResource(R.string.log_meal_location_label),
+          style = MaterialTheme.typography.labelLarge,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
 
       if (uiState.selectedLocation != null) {
         OutlinedCard(
           modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.medium,
+          shape = RoundedCornerShape(14.dp),
           colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
           ),
+          border = BorderStroke(1.dp, BrandAmber.copy(alpha = 0.45f)),
         ) {
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(horizontal = 14.dp, vertical = 10.dp),
+              .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
@@ -308,7 +345,7 @@ fun LogMealScreen(
               Text(
                 text = uiState.selectedLocation.name,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
@@ -317,8 +354,14 @@ fun LogMealScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
-            TextButton(onClick = { onAction(LogMealAction.ClearLocation) }) {
-              Text(text = stringResource(R.string.log_meal_location_change))
+            TextButton(
+              onClick = { onAction(LogMealAction.ClearLocation) },
+              colors = ButtonDefaults.textButtonColors(contentColor = BrandAmber),
+            ) {
+              Text(
+                text = stringResource(R.string.log_meal_location_change),
+                fontWeight = FontWeight.Bold,
+              )
             }
           }
         }
@@ -329,10 +372,24 @@ fun LogMealScreen(
             onValueChange = { onAction(LogMealAction.UpdateLocationQuery(it)) },
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.log_meal_location_hint)) },
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Default.Place,
+                contentDescription = null,
+                tint = BrandAmber,
+                modifier = Modifier.size(20.dp),
+              )
+            },
             singleLine = true,
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(12.dp),
             textStyle = TextStyle(textDirection = TextDirection.Content),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            colors = OutlinedTextFieldDefaults.colors(
+              focusedBorderColor = BrandAmber,
+              cursorColor = BrandAmber,
+              focusedLeadingIconColor = BrandAmber,
+              unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
           )
 
           DropdownMenu(
@@ -372,6 +429,15 @@ fun LogMealScreen(
               AssistChip(
                 onClick = { onAction(LogMealAction.SelectLocation(location)) },
                 label = { Text(location.name) },
+                shape = RoundedCornerShape(8.dp),
+                border = AssistChipDefaults.assistChipBorder(
+                  borderColor = BrandAmber.copy(alpha = 0.35f),
+                  enabled = true,
+                ),
+                colors = AssistChipDefaults.assistChipColors(
+                  containerColor = BrandAmber.copy(alpha = 0.08f),
+                  labelColor = MaterialTheme.colorScheme.onSurface,
+                ),
               )
             }
           }
@@ -383,7 +449,7 @@ fun LogMealScreen(
         text = stringResource(R.string.log_meal_name_label),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurface,
       )
 
       Box(modifier = Modifier.fillMaxWidth()) {
@@ -393,18 +459,27 @@ fun LogMealScreen(
           modifier = Modifier.fillMaxWidth(),
           placeholder = { Text(stringResource(R.string.log_meal_name_hint)) },
           singleLine = true,
-          shape = MaterialTheme.shapes.medium,
+          shape = RoundedCornerShape(12.dp),
           trailingIcon = {
             if (uiState.pastMealSuggestions.isNotEmpty()) {
               IconButton(onClick = {
                 onAction(LogMealAction.SetMealNameDropdownExpanded(!uiState.isMealNameDropdownExpanded))
               }) {
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                Icon(
+                  Icons.Default.ArrowDropDown,
+                  contentDescription = null,
+                  tint = BrandAmber,
+                )
               }
             }
           },
           textStyle = TextStyle(textDirection = TextDirection.Content),
           keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = BrandAmber,
+            cursorColor = BrandAmber,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+          ),
         )
 
         DropdownMenu(
@@ -416,7 +491,8 @@ fun LogMealScreen(
           Text(
             text = stringResource(R.string.log_meal_past_meals_title),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            color = BrandAmber,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
           )
           uiState.pastMealSuggestions.forEach { pastMeal ->
@@ -431,15 +507,16 @@ fun LogMealScreen(
       // 3. CARB HERO CARD (DIRECT NUMERIC ENTRY)
       OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.outlinedCardColors(
-          containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
+          containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
         ),
+        border = BorderStroke(1.5.dp, BrandAmber.copy(alpha = 0.45f)),
       ) {
         Column(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(18.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
         ) {
           Row(
@@ -449,27 +526,54 @@ fun LogMealScreen(
           ) {
             Text(
               text = stringResource(R.string.log_meal_carbs_label),
-              style = MaterialTheme.typography.labelLarge,
+              style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.primary,
+              color = BrandAmber,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               AssistChip(
                 onClick = { onAction(LogMealAction.AdjustCarbsBy(-5)) },
-                label = { Text("-5g") },
+                label = { Text("-5g", fontWeight = FontWeight.SemiBold) },
+                shape = RoundedCornerShape(8.dp),
+                border = AssistChipDefaults.assistChipBorder(
+                  borderColor = MaterialTheme.colorScheme.outlineVariant,
+                  enabled = true,
+                ),
+                colors = AssistChipDefaults.assistChipColors(
+                  containerColor = MaterialTheme.colorScheme.surface,
+                  labelColor = MaterialTheme.colorScheme.onSurface,
+                ),
               )
               AssistChip(
                 onClick = { onAction(LogMealAction.AdjustCarbsBy(5)) },
-                label = { Text("+5g") },
+                label = { Text("+5g", fontWeight = FontWeight.SemiBold) },
+                shape = RoundedCornerShape(8.dp),
+                border = AssistChipDefaults.assistChipBorder(
+                  borderColor = BrandAmber.copy(alpha = 0.4f),
+                  enabled = true,
+                ),
+                colors = AssistChipDefaults.assistChipColors(
+                  containerColor = BrandAmber.copy(alpha = 0.1f),
+                  labelColor = BrandAmber,
+                ),
               )
               AssistChip(
                 onClick = { onAction(LogMealAction.AdjustCarbsBy(10)) },
-                label = { Text("+10g") },
+                label = { Text("+10g", fontWeight = FontWeight.SemiBold) },
+                shape = RoundedCornerShape(8.dp),
+                border = AssistChipDefaults.assistChipBorder(
+                  borderColor = BrandAmber.copy(alpha = 0.4f),
+                  enabled = true,
+                ),
+                colors = AssistChipDefaults.assistChipColors(
+                  containerColor = BrandAmber.copy(alpha = 0.1f),
+                  labelColor = BrandAmber,
+                ),
               )
             }
           }
 
-          Spacer(modifier = Modifier.height(10.dp))
+          Spacer(modifier = Modifier.height(14.dp))
 
           Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -479,33 +583,40 @@ fun LogMealScreen(
             OutlinedTextField(
               value = uiState.carbsInput,
               onValueChange = { onAction(LogMealAction.UpdateCarbs(it)) },
-              modifier = Modifier.width(140.dp),
+              modifier = Modifier.width(130.dp),
               placeholder = {
                 Text(
                   text = stringResource(R.string.log_meal_carbs_hint),
-                  style = MaterialTheme.typography.headlineLarge,
+                  style = MaterialTheme.typography.displaySmall,
                   textAlign = TextAlign.Center,
+                  fontWeight = FontWeight.Bold,
                   modifier = Modifier.fillMaxWidth(),
+                  color = MaterialTheme.colorScheme.outline,
                 )
               },
               singleLine = true,
-              textStyle = MaterialTheme.typography.headlineLarge.copy(
+              textStyle = MaterialTheme.typography.displaySmall.copy(
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary,
+                color = BrandAmber,
               ),
               keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Next,
               ),
-              shape = MaterialTheme.shapes.medium,
+              shape = RoundedCornerShape(12.dp),
+              colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = BrandAmber,
+                cursorColor = BrandAmber,
+                unfocusedBorderColor = BrandAmber.copy(alpha = 0.5f),
+              ),
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
               text = stringResource(R.string.log_meal_unit_grams),
-              style = MaterialTheme.typography.titleMedium,
+              style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.primary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -532,7 +643,7 @@ fun LogMealScreen(
         text = stringResource(R.string.log_meal_notes_label),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurface,
       )
 
       OutlinedTextField(
@@ -542,8 +653,13 @@ fun LogMealScreen(
         placeholder = { Text(stringResource(R.string.log_meal_notes_hint)) },
         minLines = 3,
         maxLines = 5,
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(12.dp),
         textStyle = TextStyle(textDirection = TextDirection.Content),
+        colors = OutlinedTextFieldDefaults.colors(
+          focusedBorderColor = BrandAmber,
+          cursorColor = BrandAmber,
+          unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        ),
       )
 
       Spacer(modifier = Modifier.height(24.dp))
@@ -583,9 +699,13 @@ private fun LogMealDateTimePicker(
               selectedLocalDate = Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
             }
             isDatePickerOpen = false
-          }
+          },
+          colors = ButtonDefaults.textButtonColors(contentColor = BrandAmber),
         ) {
-          Text(stringResource(R.string.log_meal_dialog_confirm))
+          Text(
+            text = stringResource(R.string.log_meal_dialog_confirm),
+            fontWeight = FontWeight.Bold,
+          )
         }
       },
       dismissButton = {
@@ -630,13 +750,17 @@ private fun LogMealDateTimePicker(
         }
 
         OutlinedCard(
-          shape = MaterialTheme.shapes.small,
+          shape = RoundedCornerShape(12.dp),
           modifier = Modifier.fillMaxWidth(),
+          border = BorderStroke(1.dp, BrandAmber.copy(alpha = 0.4f)),
+          colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+          ),
         ) {
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(horizontal = 12.dp, vertical = 6.dp),
+              .padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
@@ -645,8 +769,14 @@ private fun LogMealDateTimePicker(
               style = MaterialTheme.typography.bodyMedium,
               fontWeight = FontWeight.SemiBold,
             )
-            TextButton(onClick = { isDatePickerOpen = true }) {
-              Text(stringResource(R.string.log_meal_change_date))
+            TextButton(
+              onClick = { isDatePickerOpen = true },
+              colors = ButtonDefaults.textButtonColors(contentColor = BrandAmber),
+            ) {
+              Text(
+                text = stringResource(R.string.log_meal_change_date),
+                fontWeight = FontWeight.Bold,
+              )
             }
           }
         }
@@ -662,9 +792,13 @@ private fun LogMealDateTimePicker(
           val updatedLocalTime = LocalTime.of(timePickerState.hour, timePickerState.minute)
           val updatedZonedDateTime = selectedLocalDate.atTime(updatedLocalTime).atZone(zoneId)
           onConfirm(updatedZonedDateTime.toInstant())
-        }
+        },
+        colors = ButtonDefaults.textButtonColors(contentColor = BrandAmber),
       ) {
-        Text(stringResource(R.string.log_meal_dialog_confirm))
+        Text(
+          text = stringResource(R.string.log_meal_dialog_confirm),
+          fontWeight = FontWeight.Bold,
+        )
       }
     },
     dismissButton = {
@@ -681,16 +815,21 @@ private fun ExtendedBolusCard(
   onAction: (LogMealAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val borderColor = if (uiState.isExtendedBolusEnabled) {
+    BrandAmber.copy(alpha = 0.5f)
+  } else {
+    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+  }
+  val containerColor = if (uiState.isExtendedBolusEnabled) {
+    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+  } else {
+    MaterialTheme.colorScheme.surface
+  }
   OutlinedCard(
     modifier = modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.large,
-    colors = CardDefaults.outlinedCardColors(
-      containerColor = if (uiState.isExtendedBolusEnabled) {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-      } else {
-        MaterialTheme.colorScheme.surface
-      },
-    ),
+    shape = RoundedCornerShape(16.dp),
+    colors = CardDefaults.outlinedCardColors(containerColor = containerColor),
+    border = BorderStroke(1.dp, borderColor),
   ) {
     Column(
       modifier = Modifier
@@ -719,6 +858,11 @@ private fun ExtendedBolusCard(
         Switch(
           checked = uiState.isExtendedBolusEnabled,
           onCheckedChange = { onAction(LogMealAction.ToggleExtendedBolus) },
+          colors = SwitchDefaults.colors(
+            checkedThumbColor = BrandCharcoalDark,
+            checkedTrackColor = BrandAmber,
+            checkedBorderColor = BrandAmber,
+          ),
         )
       }
 
@@ -785,6 +929,7 @@ private fun PercentageStepperRow(
         onClick = { onAdjust(-5) },
         enabled = isDecreaseEnabled,
         label = { Text(stringResource(R.string.log_meal_extended_bolus_step_down_5)) },
+        shape = RoundedCornerShape(8.dp),
       )
 
       Row(
@@ -804,7 +949,12 @@ private fun PercentageStepperRow(
             keyboardType = KeyboardType.Number,
             imeAction = ImeAction.Next,
           ),
-          shape = MaterialTheme.shapes.small,
+          shape = RoundedCornerShape(8.dp),
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = BrandAmber,
+            cursorColor = BrandAmber,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+          ),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
@@ -819,6 +969,15 @@ private fun PercentageStepperRow(
         onClick = { onAdjust(5) },
         enabled = isIncreaseEnabled,
         label = { Text(stringResource(R.string.log_meal_extended_bolus_step_up_5)) },
+        shape = RoundedCornerShape(8.dp),
+        colors = AssistChipDefaults.assistChipColors(
+          containerColor = BrandAmber.copy(alpha = 0.08f),
+          labelColor = BrandAmber,
+        ),
+        border = AssistChipDefaults.assistChipBorder(
+          borderColor = BrandAmber.copy(alpha = 0.35f),
+          enabled = isIncreaseEnabled,
+        ),
       )
     }
   }
@@ -854,6 +1013,7 @@ private fun DurationStepperRow(
         onClick = { onAdjust(-30) },
         enabled = durationMinutes > 30,
         label = { Text(stringResource(R.string.log_meal_extended_bolus_step_down_30m)) },
+        shape = RoundedCornerShape(8.dp),
       )
 
       Text(
@@ -867,6 +1027,15 @@ private fun DurationStepperRow(
         onClick = { onAdjust(30) },
         enabled = durationMinutes < 360,
         label = { Text(stringResource(R.string.log_meal_extended_bolus_step_up_30m)) },
+        shape = RoundedCornerShape(8.dp),
+        colors = AssistChipDefaults.assistChipColors(
+          containerColor = BrandAmber.copy(alpha = 0.08f),
+          labelColor = BrandAmber,
+        ),
+        border = AssistChipDefaults.assistChipBorder(
+          borderColor = BrandAmber.copy(alpha = 0.35f),
+          enabled = durationMinutes < 360,
+        ),
       )
     }
   }
