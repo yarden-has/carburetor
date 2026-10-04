@@ -6,4 +6,5 @@ sealed interface MealInfoAction {
   data object DiscardNotes : MealInfoAction
   data class UpdatePhoto(val newPhotoUri: String?) : MealInfoAction
   data object RemovePhoto : MealInfoAction
+  data class DeleteMeal(val onSuccess: () -> Unit) : MealInfoAction
 }

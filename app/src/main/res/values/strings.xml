@@ -61,6 +61,11 @@
     <string name="meal_info_not_found">Meal entry not found</string>
     <string name="meal_info_back_cd">Navigate back</string>
     <string name="meal_info_home_cd">Return to history</string>
+    <string name="meal_info_delete_cd">Delete meal</string>
+    <string name="meal_info_delete_dialog_title">Delete Meal?</string>
+    <string name="meal_info_delete_dialog_message">Are you sure you want to delete this meal entry? This action cannot be undone.</string>
+    <string name="meal_info_delete_confirm">Delete</string>
+    <string name="meal_info_delete_cancel">Cancel</string>
 
     <!-- Extended Bolus -->
     <string name="log_meal_extended_bolus_title">Extended Bolus</string>
