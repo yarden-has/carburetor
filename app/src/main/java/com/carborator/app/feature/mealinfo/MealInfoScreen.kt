@@ -34,6 +34,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -59,7 +60,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -299,12 +299,16 @@ private fun MealInfoContent(
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     // 1. MEAL HERO HEADER
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+      modifier = Modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
       Text(
         text = state.meal.name,
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineMedium.copy(textDirection = TextDirection.Content),
         fontWeight = FontWeight.ExtraBold,
         color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth(),
       )
 
       Row(
@@ -324,7 +328,7 @@ private fun MealInfoContent(
           )
           Text(
             text = state.meal.locationName,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -528,7 +532,7 @@ private fun MealInfoContent(
             minLines = 3,
             maxLines = 6,
             shape = RoundedCornerShape(12.dp),
-            textStyle = TextStyle(textDirection = TextDirection.Content),
+            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
             colors = OutlinedTextFieldDefaults.colors(
               focusedBorderColor = BrandAmber,
               unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
@@ -552,7 +556,7 @@ private fun MealInfoContent(
           // Read-only historical notes
           Text(
             text = state.meal.notes.ifBlank { "No notes recorded for this meal." },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
             color = if (state.meal.notes.isNotBlank()) {
               MaterialTheme.colorScheme.onSurface
             } else {
@@ -636,7 +640,9 @@ private fun RelatedMealCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(
-        modifier = Modifier.weight(1f),
+        modifier = Modifier
+          .weight(1f)
+          .padding(end = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
       ) {
         Row(
@@ -651,7 +657,7 @@ private fun RelatedMealCard(
           )
           Text(
             text = meal.locationName,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -660,9 +666,10 @@ private fun RelatedMealCard(
         if (meal.notes.isNotBlank()) {
           Text(
             text = meal.notes,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            modifier = Modifier.fillMaxWidth(),
           )
         }
       }

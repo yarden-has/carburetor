@@ -105,7 +105,12 @@ com.carburetor.app/
 
 ### Internationalization (i18n), Localization & Text Input Handling
 - **Full Unicode Support**: All user text inputs (meal location, meal name, description/notes, tags, search bars) must fully support arbitrary non-English UTF-8 Unicode input (Hebrew, Arabic, Japanese, Chinese, Cyrillic, Latin with diacritics/accents like `é`, `ñ`, `ü`). Never impose ASCII-only filters, length constraints based on bytes rather than code points, or restrictive character masks.
-- **Bidirectional (RTL/LTR) Layouts**: The UI must adapt seamlessly to Right-to-Left (RTL) locales. Use logical properties (`start`/`end` instead of `left`/`right`), test cursor behavior and alignment in text fields, and ensure layout mirroring functions naturally.
+- **Bidirectional (RTL/LTR) Layouts & Content Text Direction**:
+  - The UI must adapt seamlessly to Right-to-Left (RTL) locales and to RTL user content (e.g., Hebrew or Arabic notes/names) rendered inside an LTR app locale.
+  - Use logical properties (`start`/`end` instead of `left`/`right`), test cursor behavior and alignment in text fields, and ensure layout mirroring functions naturally.
+  - **Mandatory `TextDirection.Content`**: In Jetpack Compose, `TextDirection.Unspecified` resolves to `LocalLayoutDirection` (`TextDirection.Ltr` in an English UI), which forces RTL text to the left edge and corrupts BiDi ordering of punctuation and numbers. All theme `Typography` styles in `Type.kt` and any `Text` or `OutlinedTextField` rendering user-entered text must use `TextDirection.Content`.
+  - **Preserve Typography on `OutlinedTextField`**: Always pass `textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content)` (or `MaterialTheme.typography.<style>.copy(textDirection = TextDirection.Content)`) to `OutlinedTextField` rather than constructing a bare `TextStyle(textDirection = TextDirection.Content)`, which strips font size, line height, and letter spacing.
+  - **Mandatory `Modifier.fillMaxWidth()` on Block `Text`**: Any `Text` composable displaying user-entered content (notes, meal name, dropdown item labels) inside a `Column` or block container must include `Modifier.fillMaxWidth()`. Without `fillMaxWidth()`, Compose shrink-wraps the paragraph to `maxIntrinsicWidth` and positions the box on the left side of the parent `Column` (`Alignment.Start` in LTR) even when `TextDirection.Content` is set.
 - **Locale-Aware Search & Matching**: Any search or autocomplete mechanism (e.g. fuzzy-searching locations or matching past meal names) must be locale-aware, case-insensitive, and diacritic-insensitive (e.g. using `java.text.Normalizer` or Unicode collation) so users can search effectively in any language.
 - **Localized Number Parsing**: For numeric inputs (such as carbohydrate grams), handle localized number inputs and digit formats (including Arabic-Indic numerals) gracefully.
 - **Resource Externalization**: Never hardcode user-facing text, button labels, error messages, or placeholders in composables; extract them to `res/values/strings.xml` with translatable formatting.
@@ -158,7 +163,7 @@ com.carburetor.app/
 1. **Verify Before Completion**: Always run `.\gradlew.bat test` to confirm changes compile and pass before declaring tasks complete.
 2. **Follow Existing Style**: Adhere to existing patterns, indentation, and structure.
 3. **No Unrequested Logic**: Do not speculate on future features; build only the requested increment.
-4. **Internationalization & Input Handling**: Ensure all screens and components support arbitrary non-English languages, Unicode text inputs, RTL/LTR layouts, and locale-aware search without ASCII-only assumptions.
+4. **Internationalization & Input Handling**: Ensure all screens and components support arbitrary non-English languages, Unicode text inputs, RTL/LTR layouts, `TextDirection.Content` + `Modifier.fillMaxWidth()` on user-content `Text` composables, and locale-aware search without ASCII-only assumptions.
 5. **Feature Workspaces & Git Branches**: When implementing any new feature, always create a local Git branch with an appropriate name and work inside an isolated Git worktree (see Section 8). Never implement new feature work directly on the root workspace checkout or on main.
 
 ---

@@ -41,6 +41,7 @@ fun DsButton(
 
 ## States & a11y
 - `enabled = false` disables + dims. `Modifier.semantics { role = Role.Button; contentDescription/stateDescription }`. Focus handled by Compose focus system; min touch target 48dp (Material) — meets `tokens/sizing.json`.
+- **Unicode & RTL user content:** Configure `Typography` and user-content `Text`/`OutlinedTextField` styles with `textDirection = TextDirection.Content` (`LocalTextStyle.current.copy(textDirection = TextDirection.Content)` on text fields), and add `Modifier.fillMaxWidth()` to block `Text` composables inside `Column`s so RTL strings align to the right edge and preserve BiDi ordering in LTR UI locales.
 
 ## Motion
 `animate*AsState` / `AnimatedVisibility` with token durations + mapped `Easing`. Honor reduced motion via `LocalAccessibilityManager`/system setting → snap to target.

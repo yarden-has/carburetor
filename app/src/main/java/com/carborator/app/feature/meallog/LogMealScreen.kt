@@ -42,6 +42,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -74,7 +75,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -341,12 +341,17 @@ fun LogMealScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Column {
+            Column(
+              modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp),
+            ) {
               Text(
                 text = uiState.selectedLocation.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth(),
               )
               Text(
                 text = "${uiState.selectedLocation.visitCount} visits",
@@ -382,7 +387,7 @@ fun LogMealScreen(
             },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
-            textStyle = TextStyle(textDirection = TextDirection.Content),
+            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             colors = OutlinedTextFieldDefaults.colors(
               focusedBorderColor = BrandAmber,
@@ -405,7 +410,11 @@ fun LogMealScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                   ) {
-                    Text(text = location.name, fontWeight = FontWeight.Medium)
+                    Text(
+                      text = location.name,
+                      style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                      fontWeight = FontWeight.Medium,
+                    )
                     Text(
                       text = "${location.visitCount} visits",
                       style = MaterialTheme.typography.bodySmall,
@@ -428,7 +437,12 @@ fun LogMealScreen(
             uiState.locationSuggestions.take(3).forEach { location ->
               AssistChip(
                 onClick = { onAction(LogMealAction.SelectLocation(location)) },
-                label = { Text(location.name) },
+                label = {
+                  Text(
+                    text = location.name,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                  )
+                },
                 shape = RoundedCornerShape(8.dp),
                 border = AssistChipDefaults.assistChipBorder(
                   borderColor = BrandAmber.copy(alpha = 0.35f),
@@ -473,7 +487,7 @@ fun LogMealScreen(
               }
             }
           },
-          textStyle = TextStyle(textDirection = TextDirection.Content),
+          textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
           keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
           colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = BrandAmber,
@@ -497,7 +511,14 @@ fun LogMealScreen(
           )
           uiState.pastMealSuggestions.forEach { pastMeal ->
             DropdownMenuItem(
-              text = { Text(text = pastMeal, fontWeight = FontWeight.Medium) },
+              text = {
+                Text(
+                  text = pastMeal,
+                  style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                  fontWeight = FontWeight.Medium,
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              },
               onClick = { onAction(LogMealAction.SelectPastMeal(pastMeal)) },
             )
           }
@@ -654,7 +675,7 @@ fun LogMealScreen(
         minLines = 3,
         maxLines = 5,
         shape = RoundedCornerShape(12.dp),
-        textStyle = TextStyle(textDirection = TextDirection.Content),
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
         colors = OutlinedTextFieldDefaults.colors(
           focusedBorderColor = BrandAmber,
           cursorColor = BrandAmber,

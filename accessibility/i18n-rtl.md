@@ -23,6 +23,9 @@ Our token CSS already uses `block-size`/`padding-inline` (see `frameworks/adapte
 - **Mirror:** layout flow, alignment, icons that imply direction (arrows, back/forward, send, progress, chevrons), sliders, breadcrumbs, carousels.
 - **Do NOT mirror:** time-independent media, logos, phone numbers, code, checkmarks, most pictographic icons (clock, search rarely), media playback controls (play stays ▶ in many locales — verify per market).
 - Numbers and embedded LTR runs (URLs, emails, code) inside RTL text need bidi isolation: `<bdi>` / `unicode-bidi: isolate` to prevent reordering glitches.
+- **Dynamic user-entered Unicode & RTL content inside LTR layouts:**
+  - **Web:** Set `dir="auto"` on elements and inputs rendering user-entered text (notes, descriptions, titles, search fields) so paragraph direction and `text-align: start` adapt per content rather than inheriting the page's LTR direction.
+  - **Jetpack Compose:** `TextDirection.Unspecified` resolves to `LocalLayoutDirection` (`TextDirection.Ltr` in an English UI), NOT `TextDirection.Content`. Configure theme `Typography` styles and user-content `Text`/`OutlinedTextField` styles with `textDirection = TextDirection.Content` (using `LocalTextStyle.current.copy(textDirection = TextDirection.Content)` on text fields so font metrics are preserved). Always pair block-level user-content `Text` composables inside `Column`s with `Modifier.fillMaxWidth()` so Compose does not shrink-wrap the paragraph to `maxIntrinsicWidth` and left-align the box inside an LTR parent.
 
 ## Text expansion
 
@@ -43,5 +46,6 @@ Our token CSS already uses `block-size`/`padding-inline` (see `frameworks/adapte
 
 ## Verification
 - Flip `dir="rtl"` — does the whole layout mirror, with directional icons flipped and no hard-coded left/right?
+- Render RTL user text (e.g. Hebrew/Arabic notes with punctuation and numbers) inside an LTR UI — does it align to the right edge (`TextDirection.Content` + `Modifier.fillMaxWidth()` in Compose / `dir="auto"` on Web) with proper BiDi ordering?
 - Run the pseudo-locale — any clipped, overlapped, or concatenated strings?
 - Are all user-facing strings externalized (zero hard-coded copy) and formatted via `Intl`?

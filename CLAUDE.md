@@ -215,7 +215,7 @@ accessibility/
 ├── wcag-checklist.md     ← WCAG 2.2 AA/AAA checklist by POUR principle
 ├── aria-patterns.md      ← WAI-ARIA patterns for 19 components
 ├── cognitive.md          ← Cognitive load, plain language, memory/attention, dyslexia, reduced-data
-├── i18n-rtl.md           ← Logical properties, RTL mirroring, text expansion, locale formatting
+├── i18n-rtl.md           ← Logical properties, RTL mirroring, content BiDi direction (TextDirection.Content), text expansion, locale formatting
 ├── vision.md             ← Color blindness, low vision, high-contrast / forced-colors
 └── wcag-aaa.md           ← AAA upgrade delta (7:1 contrast, 44px targets, no-timing…)
 

@@ -34,6 +34,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -59,7 +60,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -291,7 +291,7 @@ private fun HistoryTopSection(
       },
       singleLine = true,
       shape = RoundedCornerShape(14.dp),
-      textStyle = TextStyle(textDirection = TextDirection.Content),
+      textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
       colors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = BrandAmber,
         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
@@ -371,9 +371,10 @@ fun MealHistoryCard(
         ) {
           Text(
             text = item.meal.name,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth(),
           )
 
           Row(
@@ -388,7 +389,7 @@ fun MealHistoryCard(
             )
             Text(
               text = item.meal.locationName,
-              style = MaterialTheme.typography.bodySmall,
+              style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }

@@ -26,6 +26,6 @@ headings below are unchanged, so any pointer to them still resolves.
 - Full checklist: `accessibility/wcag-checklist.md`
 - ARIA patterns for 19 components: `accessibility/aria-patterns.md`
 - Cognitive accessibility (load, plain language, memory, dyslexia, reduced-data): `accessibility/cognitive.md`
-- Internationalization & RTL (logical properties, mirroring, text expansion): `accessibility/i18n-rtl.md`
+- Internationalization & RTL (logical properties, mirroring, content-driven BiDi direction `TextDirection.Content` + `Modifier.fillMaxWidth()`, text expansion): `accessibility/i18n-rtl.md`
 - Vision (color blindness, low vision, high-contrast / forced-colors): `accessibility/vision.md`
 - AAA upgrade delta (when targeting the highest support level): `accessibility/wcag-aaa.md`

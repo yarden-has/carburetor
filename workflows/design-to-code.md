@@ -97,7 +97,7 @@ Before marking implementation complete, test these edge cases:
 - [ ] **Empty content** — No items, no data. Show empty state illustration + CTA
 - [ ] **Single item** — Does layout still make sense with just one item?
 - [ ] **Many items** — 100+ items. Does it paginate? Virtual scroll?
-- [ ] **Special characters** — Unicode, emoji, RTL text, HTML entities
+- [ ] **Special characters** — Unicode, emoji, RTL text (`TextDirection.Content` + `Modifier.fillMaxWidth()` in Compose / `dir="auto"` on web so RTL user text aligns and orders properly in LTR layouts), HTML entities
 - [ ] **Missing optional fields** — Avatar without image, card without description
 - [ ] **Number extremes** — $0.00, $999,999.99, negative numbers, NaN
 
