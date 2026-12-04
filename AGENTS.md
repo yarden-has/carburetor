@@ -10,7 +10,7 @@ This document establishes the architecture, standards, conventions, and workflow
 - **Offline-First**: All core tracking and querying capabilities must work seamlessly without network connectivity.
 - **Scope Discipline**: Implement only the features requested. Do not add speculative abstractions, unrequested domain logic, or unused dependencies.
 - **Modern Android**: Leverage current official Android recommendations: Kotlin, Jetpack Compose, Material 3, Navigation 3, and Kotlin Coroutines/Flow.
-- **Feature Isolation**: Whenever implementing a new feature, work must be conducted in an isolated Git worktree on a dedicated local branch, never directly on main or in the root repository checkout.
+- **Feature Isolation**: Whenever implementing a new feature, work on a dedicated local Git branch, never directly on main.
 
 
 ---
@@ -151,9 +151,6 @@ com.carburetor.app/
 
 # Build debug APK
 .\gradlew.bat assembleDebug
-
-# Check dependency updates
-.\gradlew.bat dependencyUpdates
 ```
 
 ---
@@ -164,11 +161,11 @@ com.carburetor.app/
 2. **Follow Existing Style**: Adhere to existing patterns, indentation, and structure.
 3. **No Unrequested Logic**: Do not speculate on future features; build only the requested increment.
 4. **Internationalization & Input Handling**: Ensure all screens and components support arbitrary non-English languages, Unicode text inputs, RTL/LTR layouts, `TextDirection.Content` + `Modifier.fillMaxWidth()` on user-content `Text` composables, and locale-aware search without ASCII-only assumptions.
-5. **Feature Workspaces & Git Branches**: When implementing any new feature, always create a local Git branch with an appropriate name and work inside an isolated Git worktree (see Section 8). Never implement new feature work directly on the root workspace checkout or on main.
+5. **Git Branches**: When implementing any new feature, always create a dedicated local Git branch with an appropriate name (see Section 8). Never implement new feature work directly on main.
 
 ---
 
-## 8. Feature Development Workflow (Mandatory Git Branch & Worktree)
+## 8. Feature Development Workflow (Dedicated Git Branch)
 
 Whenever asked to implement a new feature in this project:
 
@@ -176,16 +173,7 @@ Whenever asked to implement a new feature in this project:
    - Create a dedicated local Git branch with an appropriate, descriptive name following standard naming conventions (e.g., `feature/<feature-name>` or `feat/<feature-name>`).
    - Do NOT implement new features directly on `main`.
 
-2. **Git Worktree Isolation**:
-   - Always create and switch into an isolated Git worktree for the feature before writing or editing code.
-   - Use the `.worktrees/` directory (which is ignored by `.gitignore`):
-     ```powershell
-     git worktree add .worktrees/<branch-name> -b <branch-name>
-     ```
-   - Perform all development, file modifications, builds, and test executions inside that worktree directory.
-   - Follow the `using-git-worktrees` skill procedure when setting up the workspace.
-
-3. **Baseline & Verification**:
-   - Verify a clean baseline (`.\gradlew.bat test`) in the worktree before making changes.
+2. **Baseline & Verification**:
+   - Verify a clean baseline (`.\gradlew.bat test`) before making changes.
    - Run tests and lint before completing the feature.
 

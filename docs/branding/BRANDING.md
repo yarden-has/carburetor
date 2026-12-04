@@ -30,7 +30,7 @@ The official palette is **High-Octane Amber & Charcoal (Palette 2)**, pairing de
 | `engine_slate` / `EngineSlate` | `#94A3B8` | Oil pan / lower sump |
 | `engine_slate_dark` / `EngineSlateDark` | `#64748B` | Mechanical shadow contours |
 
-* **XML resource:** [`colors.xml`](file:///C:/Projects/carburetor/app/src/main/res/values/colors.xml)
+* **XML resource:** [`colors.xml`](../../app/src/main/res/values/colors.xml)
 * **Compose tokens:** `com.carburetor.app.theme.Color.kt`
 
 ---
@@ -47,20 +47,20 @@ The visual identity is based on the **High-Octane Fuel Gauge** design.
 ### Asset Manifest
 
 1. **Adaptive Launcher Foreground**:
-   * Location: [`ic_launcher_foreground.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_foreground.xml)
+   * Location: [`ic_launcher_foreground.xml`](../../app/src/main/res/drawable/ic_launcher_foreground.xml)
    * Size: 108dp × 108dp
    * Safe zone: Strictly contained within the central 66dp diameter circle (bounds: x: 21–87, y: 21–87) for perfect display across all OEM icon shapes.
 
 2. **Adaptive Launcher Background**:
-   * Location: [`ic_launcher_background.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_background.xml)
+   * Location: [`ic_launcher_background.xml`](../../app/src/main/res/drawable/ic_launcher_background.xml)
    * Fill: `@color/brand_charcoal` (`#18181B`)
 
 3. **Android 13+ Material You Monochrome Layer**:
-   * Location: [`ic_launcher_monochrome.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_launcher_monochrome.xml)
+   * Location: [`ic_launcher_monochrome.xml`](../../app/src/main/res/drawable/ic_launcher_monochrome.xml)
    * Calibrated white silhouette with varying opacities so Android's dynamic system theme tints the gauge icon seamlessly.
 
 4. **In-App Vector Logo**:
-   * Location: [`ic_carburetor_logo.xml`](file:///C:/Projects/carburetor/app/src/main/res/drawable/ic_carburetor_logo.xml)
+   * Location: [`ic_carburetor_logo.xml`](../../app/src/main/res/drawable/ic_carburetor_logo.xml)
    * Complete standalone squircle badge for in-app headers (such as `MainScreenBrandHeader`), splash screens, or about dialogs.
 
 5. **Reference Graphics**:

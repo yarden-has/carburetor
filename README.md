@@ -28,17 +28,20 @@ By referencing past data, T1Ds can refine their carb estimation, adjust pre-bolu
 - **Meal Breakdown and Composition:** Log individual dishes, ingredients, or components of a meal.
 - **Location and Venue Tracking:** Record where the meal was eaten (e.g., specific restaurant, dining out, home-cooked).
 - **Carb Counts:** Log the estimated grams of carbohydrates counted for bolus calculation.
+- **Extended Bolus Tracking:** Record split immediate/extended insulin percentages and delivery duration.
+- **Optional Meal Photos:** Capture and attach meal photos stored locally in app-private storage for quick visual portion reference.
 - **Postprandial Blood Sugar Impact:** Track blood glucose levels in the hours following the meal (1h, 2h, 3h+ post-meal trends, spikes, or lows).
 - **Free-Text Notes:** Capture unstructured notes such as pre-bolus timing, physical activity, extended boluses, fat/protein delayed rises, or general observations.
 
 ### 2. Historical Query and Reference
-- **Fast Search:** Look up past visits to specific restaurants or recurring meals.
-- **Outcome Comparison:** Review how previous carb estimates performed and whether adjustments are needed.
+- **Fast Search:** Look up past visits to specific restaurants or recurring meals by meal name or location.
+- **Active Meal Editing Window:** Update notes and meal photos for active meals within 12 hours of logging.
+- **Outcome Comparison:** Review related past entries for the same meal to compare how previous carb estimates performed and whether adjustments are needed.
+- **Entry Management:** Delete logged meal entries when needed, with automatic cleanup of associated local photos.
 - **Actionable Insights:** Identify dishes that consistently require modified dosing strategies (e.g., dual-wave bolus for pizza or high-fat meals).
 
 ### 3. Future and Extensible Capabilities (Roadmap)
 - **Continuous Glucose Monitor (CGM) Integration:** Automatically fetch and display postprandial glucose curves (e.g., via Dexcom, Libre, or Nightscout).
-- **Photo Logging:** Attach meal photos for quick visual portion-size reference.
 - **Tagging and Filtering:** Categorize meals by tags (e.g., `#high-fat`, `#takeout`, `#pizza`, `#travel`).
 - **Data Export and Backup:** Export logs for backup or sharing.
 
@@ -52,6 +55,7 @@ By referencing past data, T1Ds can refine their carb estimation, adjust pre-bolu
 - **Navigation:** Jetpack Navigation 3
 - **Architecture:** Clean Architecture & Unidirectional Data Flow (MVVM / MVI, Repository pattern)
 - **Local Storage:** [Room Database](https://developer.android.com/training/data-storage/room) (offline-first architecture)
+- **Image Loading:** [Coil](https://coil-kt.github.io/coil/) (Compose)
 - **Dependency Management:** Gradle Version Catalog (`gradle/libs.versions.toml`)
 
 ---
@@ -61,15 +65,15 @@ By referencing past data, T1Ds can refine their carb estimation, adjust pre-bolu
 ### Prerequisites
 - Android Studio Ladybug (or newer)
 - JDK 17+
-- Android SDK 36 (targetSdk 36, minSdk 24)
+- Android SDK 36 (targetSdk 36, minSdk 26)
 
 ### Verification Commands
-```powershell
-# Run unit tests
-.\gradlew.bat test
+```bash
+# Run unit tests (use .\gradlew.bat on Windows)
+./gradlew test
 
 # Assemble debug build
-.\gradlew.bat assembleDebug
+./gradlew assembleDebug
 ```
 
 ---
@@ -82,4 +86,4 @@ Refer to [AGENTS.md](AGENTS.md) for architectural guidelines, coding conventions
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE) (or to be specified).
+License has not yet been specified. See repository settings once published.

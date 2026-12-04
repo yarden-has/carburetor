@@ -35,15 +35,17 @@ local.properties
 .DS_Store
 Thumbs.db
 
-# Agent skills cache or scratch directory
+# Local AI agent tooling & scratch directories
+.agents/
+.claude/
+CLAUDE.md
 .system_generated/
 scratch/
 .superpowers/
+docs/superpowers/
 
 # Git worktrees
-.worktrees
 .worktrees/
-worktrees
 worktrees/
 
 
